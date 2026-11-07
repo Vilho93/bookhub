@@ -1,0 +1,500 @@
+openapi: 3.0.3
+
+info:
+  title: BookHub API
+  version: 1.0.0
+  description: REST API for BookHub
+
+servers:
+  - url: http://localhost:3000/api
+    description: Development Server
+
+tags:
+  - name: Authentication
+  - name: Books
+  - name: Reviews
+  - name: Comments
+  - name: Reading
+  - name: Profile
+
+components:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        role:
+          type: string
+          enum: [user, admin]
+
+    Book:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        author:
+          type: string
+        publication_year:
+          type: integer
+        language:
+          type: string
+        isbn:
+          type: string
+        description:
+          type: string
+        genre:
+          type: string
+        page_count:
+          type: integer
+        cover_image_url:
+          type: string
+        average_rating:
+          type: number
+
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        book_id:
+          type: integer
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        review_text:
+          type: string
+
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+        review_id:
+          type: integer
+        user_id:
+          type: integer
+        comment_text:
+          type: string
+
+    ReadingStatus:
+      type: object
+      properties:
+        id:
+          type: integer
+        book_id:
+          type: integer
+        status:
+          type: string
+          enum:
+            - want_to_read
+            - reading
+            - finished
+            - abandoned
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+          nullable: true
+
+security:
+  - bearerAuth: []
+
+paths:
+
+  /auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register user
+      security: []
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              username: emmiina
+              password: Password123
+
+      responses:
+        '201':
+          description: User registered successfully
+
+        '409':
+          description: Username already exists
+
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Login user
+      security: []
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              username: emmiina
+              password: Password123
+
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                token: jwt-token
+                user:
+                  id: 1
+                  username: emmiina
+                  role: user
+
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: INVALID_CREDENTIALS
+                  message: Invalid username or password
+
+  /books:
+    get:
+      tags:
+        - Books
+      summary: Get all books
+
+      responses:
+        '200':
+          description: Book list
+
+    post:
+      tags:
+        - Books
+      summary: Create book
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              title: The Hobbit
+              author: J. R. R. Tolkien
+              publication_year: 1937
+              language: English
+              genre: Fantasy
+              page_count: 310
+
+      responses:
+        '201':
+          description: Book created
+        
+        '401':
+          description: Unauthorized
+
+        '409':
+          description: Book already exists
+
+  /books/{id}:
+    get:
+      tags:
+        - Books
+      summary: Get book by id
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+
+      responses:
+        '200':
+          description: Book found
+      
+
+        '404':
+          description: Book not found
+
+    put:
+      tags:
+        - Books
+      summary: Update book
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              title: The Hobbit
+              genre: Fantasy
+
+      responses:
+        '200':
+          description: Book updated
+        '401':
+          description: Unauthorized
+
+  /books/{bookId}/reviews:
+    get:
+      tags:
+        - Reviews
+      summary: Get reviews for a book
+
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          schema:
+            type: integer
+
+      responses:
+        '200':
+          description: Reviews returned
+
+  /reviews:
+    post:
+      tags:
+        - Reviews
+      summary: Create review
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              book_id: 12
+              rating: 5
+              review_text: Excellent fantasy novel.
+
+      responses:
+        '201':
+          description: Review created
+
+        '401':
+          description: Unauthorized
+
+        '409':
+          description: Review already exists
+
+  /reviews/{id}:
+    put:
+      tags:
+        - Reviews
+      summary: Update review
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              rating: 4
+              review_text: Updated review text
+
+      responses:
+        '200':
+          description: Review updated
+        '401':
+          description: Unauthorized
+        '404':
+          description: Review not found
+
+  /reviews/{reviewId}/comments:
+    get:
+      tags:
+        - Comments
+      summary: Get comments for review
+
+      parameters:
+        - name: reviewId
+          in: path
+          required: true
+          schema:
+            type: integer
+
+      responses:
+        '200':
+          description: Comments returned
+
+  /comments:
+    post:
+      tags:
+        - Comments
+      summary: Create comment
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              review_id: 15
+              comment_text: I completely agree.
+
+      responses:
+        '201':
+          description: Comment created
+        '401':
+          description: Unauthorized
+
+  /reading:
+    get:
+      tags:
+        - Reading
+      summary: Get user reading statuses
+
+      responses:
+        '200':
+          description: Reading statuses returned
+
+    post:
+      tags:
+        - Reading
+      summary: Create reading status
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              book_id: 12
+              status: want_to_read
+
+      responses:
+        '201':
+          description: Reading status created
+        '401':
+          description: Unauthorized
+
+  /reading/{bookId}:
+    put:
+      tags:
+        - Reading
+      summary: Update reading status
+
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          schema:
+            type: integer
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              status: finished
+              end_date: "2026-11-15"
+
+      responses:
+        '200':
+          description: Reading status updated
+        '401':
+          description: Unauthorized
+        '404':
+          description: Reading status not found
+
+  /profile:
+    get:
+      tags:
+        - Profile
+      summary: Get profile information
+
+      responses:
+        '200':
+          description: Profile returned
+          content:
+            application/json:
+              example:
+                id: 1
+                username: emmiina
+                role: user
+        '401':
+          description: Unauthorized
+
+  /profile/statistics:
+    get:
+      tags:
+        - Profile
+      summary: Get profile statistics
+
+      responses:
+        '200':
+          description: Statistics returned
+          content:
+            application/json:
+              example:
+                total_books_read: 25
+                average_rating: 4.2
+                average_reading_time: 15
+                total_reviews_written: 10
+                comment_count: 30
+                
+        '401':
+          description: Unauthorized
