@@ -1,12 +1,15 @@
 
 const express = require('express');
 const pool = require('./config/db');
+const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 const PORT = 3000;
 
 // Middleware
 app.use(express.json());
+
+app.use("/api/auth", authRoutes);
 
 // Testireitti
 app.get('/', (req, res) => {
