@@ -1,4 +1,3 @@
-
 const pool = require('../config/db');
 
 // Kirjan lisääminen tietokantaan
@@ -18,6 +17,21 @@ const createBook = async (req, res) => {
         if (!title || !author) {
             return res.status(400).json({
                 message: 'Kirjan nimi ja kirjailija ovat pakollisia.'
+            });
+        }
+
+        // Tarkistetaan löytyykö sama kirja jo tietokannasta
+        const existingBook = await pool.query(
+            `SELECT id
+             FROM books
+             WHERE LOWER(title) = LOWER($1)
+             AND LOWER(author) = LOWER($2)`,
+            [title, author]
+        );
+
+        if (existingBook.rows.length > 0) {
+            return res.status(409).json({
+                message: 'Kirja on jo olemassa.'
             });
         }
 
