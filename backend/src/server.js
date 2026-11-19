@@ -2,6 +2,7 @@
 const express = require('express');
 const pool = require('./config/db');
 const authRoutes = require("./routes/authRoutes");
+const reviewRoutes = require("./routes/reviewRoutes");
 
 const app = express();
 const PORT = 3000;
