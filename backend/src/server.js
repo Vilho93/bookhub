@@ -15,6 +15,7 @@ app.use(express.json());
 // API-reitit
 app.use("/api/auth", authRoutes);
 app.use('/api/books', bookRoutes);
+app.use("/api/reviews", reviewRoutes);
 
 // Testireitti
 app.get('/', (req, res) => {
