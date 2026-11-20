@@ -1,4 +1,5 @@
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 const pool = require("../config/db");
 
 const register = async (req, res) => {
@@ -7,18 +8,18 @@ const register = async (req, res) => {
 
     if (!username || !email || !password) {
       return res.status(400).json({
-        error: "Kaikki kentät ovat pakollisia"
+        error: "Kaikki kentät ovat pakollisia",
       });
     }
 
     const existingUser = await pool.query(
       "SELECT id FROM users WHERE email = $1",
-      [email]
+      [email],
     );
 
     if (existingUser.rows.length > 0) {
       return res.status(400).json({
-        error: "Sähköposti on jo käytössä"
+        error: "Sähköposti on jo käytössä",
       });
     }
 
@@ -29,16 +30,15 @@ const register = async (req, res) => {
        (username, email, password_hash)
        VALUES ($1, $2, $3)
        RETURNING id, username, email, role`,
-      [username, email, passwordHash]
+      [username, email, passwordHash],
     );
 
     res.status(201).json(result.rows[0]);
-
   } catch (error) {
     console.error("Virhe käyttäjän rekisteröinnissä:", error);
 
     res.status(500).json({
-      error: "Käyttäjän luonti epäonnistui"
+      error: "Käyttäjän luonti epäonnistui",
     });
   }
 };
@@ -49,54 +49,65 @@ const login = async (req, res) => {
 
     if (!email || !password) {
       return res.status(400).json({
-        error: "Sähköposti ja salasana ovat pakollisia"
+        error: "Sähköposti ja salasana ovat pakollisia",
       });
     }
 
     const userResult = await pool.query(
       "SELECT * FROM users WHERE email = $1",
-      [email]
+      [email],
     );
 
     if (userResult.rows.length === 0) {
       return res.status(401).json({
-        error: "Virheellinen sähköposti tai salasana"
+        error: "Virheellinen sähköposti tai salasana",
       });
     }
 
     const user = userResult.rows[0];
 
-    const passwordMatch = await bcrypt.compare(
-      password,
-      user.password_hash
-    );
+    const passwordMatch = await bcrypt.compare(password, user.password_hash);
 
     if (!passwordMatch) {
       return res.status(401).json({
-        error: "Virheellinen sähköposti tai salasana"
+        error: "Virheellinen sähköposti tai salasana",
       });
     }
 
+    const token = jwt.sign(
+      {
+        id: user.id,
+        username: user.username,
+        role: user.role,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "24h",
+      },
+    );
+
     res.status(200).json({
       message: "Kirjautuminen onnistui",
+
+      token,
+
       user: {
         id: user.id,
         username: user.username,
         email: user.email,
-        role: user.role
-      }
+        role: user.role,
+      },
     });
-
   } catch (error) {
     console.error("Virhe kirjautumisessa:", error);
 
     res.status(500).json({
-      error: "Kirjautuminen epäonnistui"
+      error: "Kirjautuminen epäonnistui",
     });
   }
 };
 
 module.exports = {
   register,
-  login
+  login,
 };

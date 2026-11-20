@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 // Käytetään samoja tyylejä kuin kirjautumissivulla
 import "./LoginPage.css";
+import authService from "../../services/authService";
 
 function RegisterPage() {
   // Lomakkeen kenttien arvot
@@ -16,7 +17,7 @@ function RegisterPage() {
   const [message, setMessage] = useState("");
 
   // Suoritetaan, kun käyttäjä painaa LUO UUSI TILI
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault(); // estetään sivun uudelleenlataus
 
     // Kaikki kentät ovat pakollisia (sama sääntö kuin backendissä)
@@ -31,8 +32,18 @@ function RegisterPage() {
       return;
     }
 
-    // Rekisteröitymisrajapintaan yhdistetään myöhemmin (POST /api/auth/register)
-    setMessage("Rekisteröityminen yhdistetään backendiin myöhemmin.");
+    // Rekisteröitymisrajapintaan yhdistäminen
+    try {
+      const result = await authService.register({
+        username,
+        email,
+        password,
+      });
+
+      setMessage(`Käyttäjä ${result.username} luotu onnistuneesti`);
+    } catch (error) {
+      setMessage(error.message || "Rekisteröityminen epäonnistui.");
+    }
   }
 
   return (
@@ -77,7 +88,9 @@ function RegisterPage() {
 
         <button type="submit">LUO UUSI TILI</button>
 
-        <Link to="/login" className="login-link">Onko sinulla jo tili? Kirjaudu</Link>
+        <Link to="/login" className="login-link">
+          Onko sinulla jo tili? Kirjaudu
+        </Link>
       </form>
     </div>
   );
