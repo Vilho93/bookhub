@@ -1,5 +1,5 @@
-
 const express = require('express');
+const cors = require('cors');
 const pool = require('./config/db');
 const authRoutes = require("./routes/authRoutes");
 const bookRoutes = require('./routes/bookRoutes');
@@ -9,6 +9,7 @@ const app = express();
 const PORT = 3000;
 
 // Middleware
+app.use(cors());
 app.use(express.json());
 
 // API-reitit
