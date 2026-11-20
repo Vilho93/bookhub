@@ -2,6 +2,8 @@
 const express = require('express');
 const pool = require('./config/db');
 const authRoutes = require("./routes/authRoutes");
+const bookRoutes = require('./routes/bookRoutes');
+
 const reviewRoutes = require("./routes/reviewRoutes");
 
 const app = express();
@@ -10,7 +12,9 @@ const PORT = 3000;
 // Middleware
 app.use(express.json());
 
+// API-reitit
 app.use("/api/auth", authRoutes);
+app.use('/api/books', bookRoutes);
 
 // Testireitti
 app.get('/', (req, res) => {
