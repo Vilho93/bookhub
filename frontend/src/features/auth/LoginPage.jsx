@@ -5,26 +5,38 @@ import { useState } from "react";
 // Link: linkki toiselle sivulle ilman koko sivun uudelleenlatausta
 import { Link } from "react-router-dom";
 import "./LoginPage.css";
+import authService from "../../services/authService";
 
 function LoginPage() {
   // Lomakkeen kenttien arvot
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   // Viesti käyttäjälle (esim. virheilmoitus)
   const [message, setMessage] = useState("");
 
   // Suoritetaan, kun käyttäjä painaa KIRJAUDU
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault(); // estetään sivun uudelleenlataus
 
     // Tarkistetaan, että molemmat kentät on täytetty
-    if (!username || !password) {
-      setMessage("Täytä käyttäjätunnus ja salasana.");
+    if (!email || !password) {
+      setMessage("Täytä sähköposti ja salasana.");
       return;
     }
 
-    // Kirjautumisrajapinta (KA-04) puuttuu vielä, yhdistetään myöhemmin
-    setMessage("Kirjautuminen yhdistetään backendiin myöhemmin.");
+    // Kirjautuminen integroidaan backendiin
+    try {
+      const result = await authService.login({
+        email,
+        password,
+      });
+
+      setMessage("Kirjautuminen onnistui");
+
+      console.log(result);
+    } catch (error) {
+      setMessage(error.message || "Kirjautuminen epäonnistui.");
+    }
   }
 
   return (
@@ -32,12 +44,12 @@ function LoginPage() {
       <form className="login-box" onSubmit={handleSubmit}>
         <h1 className="login-title">BOOKHUB</h1>
 
-        <label htmlFor="username">Käyttäjätunnus:</label>
+        <label htmlFor="username">Sähköposti:</label>
         <input
-          id="username"
+          id="email"
           type="text"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
         />
 
         <label htmlFor="password">Salasana:</label>
@@ -53,7 +65,9 @@ function LoginPage() {
 
         <button type="submit">KIRJAUDU</button>
 
-        <Link to="/register" className="login-link">LUO UUSI TILI</Link>
+        <Link to="/register" className="login-link">
+          LUO UUSI TILI
+        </Link>
       </form>
     </div>
   );
