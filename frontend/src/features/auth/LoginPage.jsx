@@ -31,6 +31,16 @@ function LoginPage() {
         password,
       });
 
+      localStorage.setItem(
+        "bookhubToken",
+        result.token
+      )
+
+      localStorage.setItem(
+        "bookhubUser",
+        result.user.username
+      ) 
+      
       setMessage("Kirjautuminen onnistui");
 
       console.log(result);
@@ -39,6 +49,8 @@ function LoginPage() {
     }
   }
 
+
+  
   return (
     <div className="login-page">
       <form className="login-box" onSubmit={handleSubmit}>
