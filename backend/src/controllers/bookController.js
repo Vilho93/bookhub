@@ -3,7 +3,6 @@ const pool = require('../config/db');
 // Kirjan lisääminen tietokantaan
 const createBook = async (req, res) => {
 
-    console.log(req.user); // Debug-tulostus käyttäjätiedoista
     try {
         const {
             title,
