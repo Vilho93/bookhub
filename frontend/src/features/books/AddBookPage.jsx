@@ -52,6 +52,7 @@ function AddBookPage() {
           <label>Kirjan nimi *</label>
 
           <input
+            id="title"
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -60,6 +61,7 @@ function AddBookPage() {
           <label>Kirjailija *</label>
 
           <input
+            id="author"
             type="text"
             value={author}
             onChange={(e) => setAuthor(e.target.value)}
@@ -68,6 +70,7 @@ function AddBookPage() {
           <label>Julkaisuvuosi</label>
 
           <input
+            id="publicationYear"
             type="number"
             value={publicationYear}
             onChange={(e) => setPublicationYear(e.target.value)}
@@ -76,6 +79,7 @@ function AddBookPage() {
           <label>ISBN</label>
 
           <input
+            id="isbn"
             type="text"
             value={isbn}
             onChange={(e) => setIsbn(e.target.value)}
