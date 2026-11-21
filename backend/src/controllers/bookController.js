@@ -2,6 +2,7 @@ const pool = require('../config/db');
 
 // Kirjan lisääminen tietokantaan
 const createBook = async (req, res) => {
+
     try {
         const {
             title,
@@ -44,9 +45,10 @@ const createBook = async (req, res) => {
                 description,
                 publication_year,
                 cover_image,
-                open_library_id
+                open_library_id,
+                created_by
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
             RETURNING *`,
             [
                 title,
@@ -55,7 +57,8 @@ const createBook = async (req, res) => {
                 description || null,
                 publication_year ?? null,
                 cover_image || null,
-                open_library_id || null
+                open_library_id || null,
+                req.user.id // Käyttäjän ID, joka lisäsi kirjan
             ]
         );
 
