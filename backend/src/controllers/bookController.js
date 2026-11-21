@@ -80,3 +80,30 @@ const createBook = async (req, res) => {
 module.exports = {
     createBook
 };
+
+// Kaikkien kirjojen hakeminen (KI-07 Kirjalistaus)
+// Julkinen: kirjalistan voi nähdä myös kirjautumatta
+const getBooks = async (req, res) => {
+    try {
+        // Haetaan uusimmat kirjat ensin
+        const result = await pool.query(
+            `SELECT id, title, author, publication_year, isbn, cover_image, created_at
+             FROM books
+             ORDER BY created_at DESC`
+        );
+        // Palautetaan kirjat listana
+        res.status(200).json(result.rows);
+
+    } catch (error) {
+        console.error('Kirjojen hakeminen epäonnistui:', error.message);
+
+        res.status(500).json({
+            message: 'Kirjojen hakeminen epäonnistui.'
+        });
+    }
+};
+
+module.exports = {
+    createBook,
+    getBooks
+};
