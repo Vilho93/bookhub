@@ -56,7 +56,7 @@ function LoginPage() {
       <form className="login-box" onSubmit={handleSubmit}>
         <h1 className="login-title">BOOKHUB</h1>
 
-        <label htmlFor="username">Sähköposti:</label>
+        <label htmlFor="email">Sähköposti:</label>
         <input
           id="email"
           type="text"
