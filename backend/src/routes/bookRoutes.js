@@ -5,6 +5,13 @@ const router = express.Router();
 const { createBook } = require('../controllers/bookController');
 
 // Kirjan lisääminen
-router.post('/', createBook);
+const authenticateToken =
+  require("../middleware/authenticateToken");
+
+router.post(
+  "/",
+  authenticateToken,
+  createBook
+);
 
 module.exports = router;
