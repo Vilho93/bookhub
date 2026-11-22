@@ -1,0 +1,60 @@
+
+
+.book-details-page {
+  padding: 32px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.book-details-page a {
+  color: var(--color-tan);
+}
+
+/* Kaksi saraketta: tiedot vasemmalla, arviot oikealla (kapealla näytöllä allekkain) */
+.book-details-layout {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+@media (max-width: 700px) {
+  .book-details-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.book-details-side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Vaaleanruskeat laatikot */
+.book-details-box {
+  background-color: var(--color-tan);
+  color: #000;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.book-details-box h1,
+.book-details-box h2 {
+  color: var(--color-navy);
+  margin-top: 0;
+}
+
+.book-details-author {
+  font-size: 20px;
+  margin-top: 0;
+}
+
+.book-details-description {
+  margin-top: 16px;
+  line-height: 1.5;
+}
+
+.book-details-error {
+  color: var(--color-tan);
+  font-weight: bold;
+}
