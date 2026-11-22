@@ -14,11 +14,11 @@ const userId = req.user.id;
   return res.status(400).json({
     error: "Kaikki pakolliset kentät on täytettävä"
   });
-  if (rating < 1 || rating > 5) {
+}
+    if (rating < 1 || rating > 5) {
   return res.status(400).json({
     error: "Arvosanan tulee olla välillä 1-5"
   });
-}
 
 }
 
@@ -78,7 +78,75 @@ const getReviews = async (req, res) => {
   }
 };
 
+const updateReview = async (req, res) => {
+  try {
+
+  const { rating, reviewText } = req.body;
+
+
+const userId = req.user.id;
+const reviewId = req.params.id;
+
+const reviewResult = await pool.query(
+  `
+  SELECT *
+  FROM reviews
+  WHERE id = $1
+  `,
+  [reviewId]
+);
+if (!rating) {
+  return res.status(400).json({
+    error: "Arvosana on pakollinen"
+  });
+}
+
+if (rating < 1 || rating > 5) {
+  return res.status(400).json({
+    error: "Arvosanan tulee olla välillä 1-5"
+  });
+}
+
+if (!reviewResult.rows[0]) {
+  return res.status(404).json({
+    error: "Arvostelua ei löytynyt"
+  });
+}
+
+if (reviewResult.rows[0].user_id !== userId) {
+  return res.status(403).json({
+    error: "Et voi muokata toisen käyttäjän arvostelua"
+  });
+}
+
+const updatedReview = await pool.query(
+  `
+  UPDATE reviews
+  SET rating = $1,
+      review_text = $2,
+      updated_at = CURRENT_TIMESTAMP
+  WHERE id = $3
+  RETURNING *
+  `,
+  [rating, reviewText, reviewId]
+);
+
+return res.status(200).json({
+  message: "Review updated",
+  review: updatedReview.rows[0]
+});
+
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      error: "Review update failed"
+    });
+  }
+};
+
 module.exports = {
   createReview,
-  getReviews
+  getReviews,
+  updateReview
 };

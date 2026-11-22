@@ -3,7 +3,8 @@ const router = express.Router();
 
 const {
   createReview,
-  getReviews
+  getReviews,
+  updateReview
 } = require("../controllers/reviewController");
 
 const authenticateToken = require(
@@ -12,5 +13,10 @@ const authenticateToken = require(
 
 router.get("/", authenticateToken, getReviews);
 router.post("/", authenticateToken, createReview);
+router.put(
+  "/:id",
+  authenticateToken,
+  updateReview
+);
 
 module.exports = router;
