@@ -145,8 +145,57 @@ return res.status(200).json({
   }
 };
 
+const deleteReview = async (req, res) => {
+  try {
+
+    const userId = req.user.id;
+    const reviewId = req.params.id;
+
+    const reviewResult = await pool.query(
+      `
+      SELECT *
+      FROM reviews
+      WHERE id = $1
+      `,
+      [reviewId]
+    );
+
+    if (!reviewResult.rows[0]) {
+      return res.status(404).json({
+        error: "Arvostelua ei löytynyt"
+      });
+    }
+
+    if (reviewResult.rows[0].user_id !== userId) {
+      return res.status(403).json({
+        error: "Et voi poistaa toisen käyttäjän arvostelua"
+      });
+    }
+
+await pool.query(
+  `
+  DELETE FROM reviews
+  WHERE id = $1
+  `,
+  [reviewId]
+);
+
+return res.status(200).json({
+  message: "Arvostelu poistettu onnistuneesti"
+});
+
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      error: "Review delete failed"
+    });
+  }
+};
+
 module.exports = {
   createReview,
   getReviews,
-  updateReview
+  updateReview,
+  deleteReview
 };
