@@ -53,6 +53,32 @@ const userId = req.user.id;
   }
 };
 
+const getReviews = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    const result = await pool.query(
+      `
+      SELECT *
+      FROM reviews
+      WHERE user_id = $1
+      ORDER BY created_at DESC
+      `,
+      [userId]
+    );
+
+    return res.status(200).json(result.rows);
+
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      error: "Reviews fetching failed"
+    });
+  }
+};
+
 module.exports = {
-  createReview
+  createReview,
+  getReviews
 };
