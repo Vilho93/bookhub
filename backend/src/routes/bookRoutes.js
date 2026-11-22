@@ -2,7 +2,7 @@
 const express = require('express');
 const router = express.Router();
 
-const { createBook, getBooks } = require('../controllers/bookController');
+const { createBook, getBooks, getBookById } = require('../controllers/bookController');
 
 // Kirjan lisääminen
 const authenticateToken =
@@ -15,5 +15,7 @@ router.post(
 );
 // Kaikkien kirjojen haku (julkinen, ei vaadi kirjautumista)
 router.get("/", getBooks);
+// Yhden kirjan haku id:n perusteella (julkinen)
+router.get("/:id", getBookById);
 
 module.exports = router;
