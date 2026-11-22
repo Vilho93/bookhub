@@ -2,17 +2,24 @@ const pool = require("../config/db");
 
 const createReview = async (req, res) => {
   try {
-    const {
-      userId,
-      bookId,
-      rating,
-      reviewText
-    } = req.body;
+const {
+  bookId,
+  rating,
+  reviewText
+} = req.body;
+
+const userId = req.user.id;
 
     if (!userId || !bookId || !rating) {
   return res.status(400).json({
     error: "Kaikki pakolliset kentät on täytettävä"
   });
+  if (rating < 1 || rating > 5) {
+  return res.status(400).json({
+    error: "Arvosanan tulee olla välillä 1-5"
+  });
+}
+
 }
 
     const result = await pool.query(

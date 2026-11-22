@@ -5,6 +5,11 @@ const {
   createReview
 } = require("../controllers/reviewController");
 
-router.post("/", createReview);
+const authenticateToken = require(
+  "../middleware/authenticateToken"
+);
+
+
+router.post("/", authenticateToken, createReview);
 
 module.exports = router;
