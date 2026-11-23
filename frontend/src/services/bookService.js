@@ -38,6 +38,20 @@ const createBook = async (bookData) => {
   return data;
 };
 
+// Kaikkien kirjojen haku (KI-07) julkinen haku ei tarvitse token
+const getBooks = async () => {
+  const response = await fetch(API_URL);
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Kirjojen haku epäonnistui");
+  }
+
+  return data;
+};
+
 export default {
-  createBook
+  createBook,
+  getBooks
 };
