@@ -1,5 +1,76 @@
+// Hakee yhden kirjan backendist ja näyttää sen tiedot
+
+import { useState, useEffect } from "react";
+// useParams: lukee osoitteesta kirjan id (esim. /books/695002dc-...)
+import { useParams, Link } from "react-router-dom";
+import bookService from "../../services/bookService";
+import "./BookDetailsPage.css";
+
 function BookDetailsPage() {
-  return <h1>Kirjan tiedot</h1>;
+  const { id } = useParams();
+  const [book, setBook] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Haetaan kirja kun sivu avataan tai id vaihtuu
+  useEffect(() => {
+    async function fetchBook() {
+      try {
+        const data = await bookService.getBookById(id);
+        setBook(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchBook();
+  }, [id]);
+
+  if (loading) {
+    return <p className="book-details-page">Ladataan kirjaa…</p>;
+  }
+
+  if (error) {
+    return (
+      <div className="book-details-page">
+        <p className="book-details-error">{error}</p>
+        <Link to="/books">← Takaisin kirjalistaan</Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="book-details-page">
+      <Link to="/books">← Takaisin kirjalistaan</Link>
+
+      <div className="book-details-layout">
+        {/* Vasen puoli: kirjan tiedot tietokannasta */}
+        <section className="book-details-box">
+          <h1>{book.title}</h1>
+          <p className="book-details-author">{book.author}</p>
+
+          {book.publication_year && <p>Julkaisuvuosi: {book.publication_year}</p>}
+          {book.isbn && <p>ISBN: {book.isbn}</p>}
+          {book.description && <p className="book-details-description">{book.description}</p>}
+        </section>
+
+        {/* Oikea puoli: arviot ja arvostelut  */}
+        <aside className="book-details-side">
+          <section className="book-details-box">
+            <h2>Tähtiarvioiden keskiarvo</h2>
+            <p>Ei vielä arvioita.</p>
+          </section>
+
+          <section className="book-details-box">
+            <h2>Viimeisimmät arvostelut</h2>
+            <p>Ei vielä arvosteluja.</p>
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
 }
 
 export default BookDetailsPage;

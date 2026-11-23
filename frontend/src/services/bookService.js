@@ -50,8 +50,21 @@ const getBooks = async () => {
 
   return data;
 };
+// Yhden kirjan haku id perusteella julkinen ei tarvitse token
+const getBookById = async (id) => {
+  const response = await fetch(`${API_URL}/${id}`);
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Kirjan haku epäonnistui");
+  }
+
+  return data;
+};
 
 export default {
   createBook,
-  getBooks
+  getBooks,
+  getBookById
 };
