@@ -4,6 +4,9 @@ import bookService from "../../services/bookService";
 
 import "./AddBookPage.css";
 
+import MainLayout
+  from "../../components/layout/MainLayout";
+
 function AddBookPage() {
   const [title, setTitle] = useState("");
 
@@ -44,6 +47,7 @@ function AddBookPage() {
   }
 
   return (
+    <MainLayout>
     <div className="add-book-page">
       <div className="add-book-box">
         <h1 className="add-book-title">LISÄÄ KIRJA</h1>
@@ -91,6 +95,7 @@ function AddBookPage() {
         {message && <p className="add-book-message">{message}</p>}
       </div>
     </div>
+    </MainLayout>
   );
 }
 

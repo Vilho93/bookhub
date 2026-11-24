@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import bookService from "../../services/bookService";
 import "./BookDetailsPage.css";
+import MainLayout from "../../components/layout/MainLayout";
 
 function BookDetailsPage() {
   const { id } = useParams();
@@ -42,6 +43,7 @@ function BookDetailsPage() {
   }
 
   return (
+    <MainLayout>
     <div className="book-details-page">
       <Link to="/books">← Takaisin kirjalistaan</Link>
 
@@ -70,6 +72,7 @@ function BookDetailsPage() {
         </aside>
       </div>
     </div>
+    </MainLayout>
   );
 }
 

@@ -1,0 +1,40 @@
+.navbar {
+  background-color: var(--color-navy);
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 16px 32px;
+}
+
+.navbar-logo {
+  color: var(--color-light);
+
+  font-family: var(--font-heading);
+
+  font-size: 32px;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.navbar-links a {
+  color: var(--color-light);
+  text-decoration: none;
+}
+
+.logout-button {
+  background-color: var(--color-tan);
+
+  border: none;
+
+  padding: 8px 16px;
+
+  border-radius: 8px;
+
+  cursor: pointer;
+}
