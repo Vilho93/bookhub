@@ -1,5 +1,9 @@
-import { Link, useNavigate }
-  from "react-router-dom";
+import { useState } from "react";
+
+import {
+  Link,
+  useNavigate,
+} from "react-router-dom";
 
 import "./Navbar.css";
 
@@ -7,6 +11,9 @@ function Navbar() {
 
   const navigate =
     useNavigate();
+
+  const [menuOpen, setMenuOpen] =
+    useState(false);
 
   const logout = () => {
 
@@ -28,7 +35,22 @@ function Navbar() {
         BOOKHUB
       </div>
 
-      <div className="navbar-links">
+      <button
+        className="menu-button"
+        onClick={() =>
+          setMenuOpen(!menuOpen)
+        }
+      >
+        ☰
+      </button>
+
+      <div
+        className={`navbar-links ${
+          menuOpen
+            ? "active"
+            : ""
+        }`}
+      >
 
         <Link to="/">
           Home

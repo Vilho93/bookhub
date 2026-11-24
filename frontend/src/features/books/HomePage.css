@@ -29,3 +29,21 @@
   color: var(--color-tan);
   font-weight: bold;
 }
+
+.home-image {
+  width: 100%;
+  max-width: 450px;
+
+  margin-top: 32px;
+
+  border-radius: 16px;
+}
+
+@media (max-width: 768px) {
+
+  .home-image {
+    display: none;
+  }
+
+}
+
