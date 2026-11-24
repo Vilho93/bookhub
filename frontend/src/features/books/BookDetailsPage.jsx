@@ -30,15 +30,17 @@ function BookDetailsPage() {
   }, [id]);
 
   if (loading) {
-    return <p className="book-details-page">Ladataan kirjaa…</p>;
+    return <MainLayout><p className="book-details-page">Ladataan kirjaa…</p></MainLayout>;
   }
 
   if (error) {
     return (
+      <MainLayout>
       <div className="book-details-page">
         <p className="book-details-error">{error}</p>
         <Link to="/books">← Takaisin kirjalistaan</Link>
       </div>
+      </MainLayout>
     );
   }
 
