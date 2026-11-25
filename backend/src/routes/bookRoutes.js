@@ -2,7 +2,13 @@
 const express = require('express');
 const router = express.Router();
 
-const { createBook, updateBook, deleteBook } = require('../controllers/bookController');
+const {
+  createBook,
+  getBooks,
+  getBookById,
+  updateBook,
+  deleteBook
+} = require('../controllers/bookController');
 
 // Kirjan lisääminen
 const authenticateToken =
@@ -13,6 +19,10 @@ router.post(
   authenticateToken,
   createBook
 );
+// Kaikkien kirjojen haku (julkinen, ei vaadi kirjautumista)
+router.get("/", getBooks);
+// Yhden kirjan haku id:n perusteella (julkinen)
+router.get("/:id", getBookById);
 
 // Kirjan muokkaaminen
 router.put(
