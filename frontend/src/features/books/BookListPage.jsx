@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import bookService from "../../services/bookService";
 import "./BookListPage.css";
+import MainLayout from "../../components/layout/MainLayout";
 
 function BookListPage() {
   const [books, setBooks] = useState([]);       
@@ -28,6 +29,7 @@ function BookListPage() {
   }, []);
 
   return (
+    <MainLayout>
     <div className="book-list-page">
       <h1>Kirjat</h1>
 
@@ -55,6 +57,7 @@ function BookListPage() {
         ))}
       </ul>
     </div>
+    </MainLayout>
   );
 }
 

@@ -1,86 +1,152 @@
-// Ulkoasu käyttöliittymäluonnoksen mukaan.
+import { useState, useEffect } from "react";
 
-// useState: muistaa, mitä käyttäjä kirjoittaa kenttiin
-import { useState } from "react";
-// Link: linkki toiselle sivulle ilman koko sivun uudelleenlatausta
-import { Link } from "react-router-dom";
+import {
+  Link,
+  useNavigate
+} from "react-router-dom";
+
 import "./LoginPage.css";
-import authService from "../../services/authService";
+
+import authService
+  from "../../services/authService";
 
 function LoginPage() {
-  // Lomakkeen kenttien arvot
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  // Viesti käyttäjälle (esim. virheilmoitus)
-  const [message, setMessage] = useState("");
 
-  // Suoritetaan, kun käyttäjä painaa KIRJAUDU
-  async function handleSubmit(event) {
-    event.preventDefault(); // estetään sivun uudelleenlataus
+  const navigate =
+    useNavigate();
 
-    // Tarkistetaan, että molemmat kentät on täytetty
+  const [email, setEmail] =
+    useState("");
+
+  const [password, setPassword] =
+    useState("");
+
+  const [message, setMessage] =
+    useState("");
+
+  useEffect(() => {
+
+    const token =
+      localStorage.getItem(
+        "bookhubToken"
+      );
+
+    if (token) {
+      navigate("/");
+    }
+
+  }, [navigate]);
+
+  async function handleSubmit(
+    event
+  ) {
+
+    event.preventDefault();
+
     if (!email || !password) {
-      setMessage("Täytä sähköposti ja salasana.");
+
+      setMessage(
+        "Täytä sähköposti ja salasana."
+      );
+
       return;
     }
 
-    // Kirjautuminen integroidaan backendiin
     try {
-      const result = await authService.login({
-        email,
-        password,
-      });
+
+      const result =
+        await authService.login({
+          email,
+          password
+        });
 
       localStorage.setItem(
         "bookhubToken",
         result.token
-      )
+      );
 
       localStorage.setItem(
         "bookhubUser",
         result.user.username
-      ) 
-      
-      setMessage("Kirjautuminen onnistui");
+      );
 
-      console.log(result);
+      setMessage(
+        "Kirjautuminen onnistui"
+      );
+
+      navigate("/");
+
     } catch (error) {
-      setMessage(error.message || "Kirjautuminen epäonnistui.");
+
+      setMessage(
+        error.message ||
+        "Kirjautuminen epäonnistui."
+      );
+
     }
   }
 
-
-  
   return (
     <div className="login-page">
-      <form className="login-box" onSubmit={handleSubmit}>
-        <h1 className="login-title">BOOKHUB</h1>
 
-        <label htmlFor="email">Sähköposti:</label>
+      <form
+        className="login-box"
+        onSubmit={handleSubmit}
+      >
+
+        <h1 className="login-title">
+          BOOKHUB
+        </h1>
+
+        <label htmlFor="email">
+          Sähköposti:
+        </label>
+
         <input
           id="email"
-          type="text"
+          type="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) =>
+            setEmail(
+              e.target.value
+            )
+          }
         />
 
-        <label htmlFor="password">Salasana:</label>
+        <label htmlFor="password">
+          Salasana:
+        </label>
+
         <input
           id="password"
           type="password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) =>
+            setPassword(
+              e.target.value
+            )
+          }
         />
 
-        {/* Näytetään viesti vain, jos sellainen on */}
-        {message && <p className="login-message">{message}</p>}
+        {message && (
+          <p className="login-message">
+            {message}
+          </p>
+        )}
 
-        <button type="submit">KIRJAUDU</button>
+        <button type="submit">
+          KIRJAUDU
+        </button>
 
-        <Link to="/register" className="login-link">
+        <Link
+          to="/register"
+          className="login-link"
+        >
           LUO UUSI TILI
         </Link>
+
       </form>
+
     </div>
   );
 }

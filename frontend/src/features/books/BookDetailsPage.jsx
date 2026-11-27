@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import bookService from "../../services/bookService";
 import "./BookDetailsPage.css";
+import MainLayout from "../../components/layout/MainLayout";
 
 function BookDetailsPage() {
   const { id } = useParams();
@@ -29,19 +30,22 @@ function BookDetailsPage() {
   }, [id]);
 
   if (loading) {
-    return <p className="book-details-page">Ladataan kirjaa…</p>;
+    return <MainLayout><p className="book-details-page">Ladataan kirjaa…</p></MainLayout>;
   }
 
   if (error) {
     return (
+      <MainLayout>
       <div className="book-details-page">
         <p className="book-details-error">{error}</p>
         <Link to="/books">← Takaisin kirjalistaan</Link>
       </div>
+      </MainLayout>
     );
   }
 
   return (
+    <MainLayout>
     <div className="book-details-page">
       <Link to="/books">← Takaisin kirjalistaan</Link>
 
@@ -70,6 +74,7 @@ function BookDetailsPage() {
         </aside>
       </div>
     </div>
+    </MainLayout>
   );
 }
 

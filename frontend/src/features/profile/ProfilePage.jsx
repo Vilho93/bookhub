@@ -1,5 +1,17 @@
+import MainLayout
+  from "../../components/layout/MainLayout";
+
 function ProfilePage() {
-  return <h1>Profiili</h1>;
+
+  return (
+    <MainLayout>
+
+      <h1>
+        Profiili
+      </h1>
+
+    </MainLayout>
+  );
 }
 
 export default ProfilePage;
