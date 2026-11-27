@@ -102,7 +102,17 @@ const updateBook = async (req, res) => {
                 message: 'Kirjaa ei löytynyt.'
             });
         }
+        const book = existingBook.rows[0];
 
+// Vain kirjan lisännyt käyttäjä tai admin saa muokata
+if (
+    book.created_by !== req.user.id &&
+    req.user.role !== 'admin'
+) {
+    return res.status(403).json({
+        message: 'Sinulla ei ole oikeutta muokata tätä kirjaa.'
+    });
+}
         const result = await pool.query(
             `UPDATE books
              SET
@@ -145,16 +155,34 @@ const deleteBook = async (req, res) => {
     try {
         const { id } = req.params;
 
-        const result = await pool.query(
-            'DELETE FROM books WHERE id = $1 RETURNING *',
+        // Tarkistetaan löytyykö kirja
+        const existingBook = await pool.query(
+            'SELECT * FROM books WHERE id = $1',
             [id]
         );
 
-        if (result.rows.length === 0) {
+        if (existingBook.rows.length === 0) {
             return res.status(404).json({
                 message: 'Kirjaa ei löytynyt.'
             });
         }
+
+        const book = existingBook.rows[0];
+
+        // Vain omistaja tai admin saa poistaa
+        if (
+            book.created_by !== req.user.id &&
+            req.user.role !== 'admin'
+        ) {
+            return res.status(403).json({
+                message: 'Sinulla ei ole oikeutta poistaa tätä kirjaa.'
+            });
+        }
+
+        const result = await pool.query(
+            'DELETE FROM books WHERE id = $1 RETURNING *',
+            [id]
+        );
 
         res.status(200).json({
             message: 'Kirja poistettiin onnistuneesti.',
