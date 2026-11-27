@@ -76,10 +76,128 @@ const createBook = async (req, res) => {
         });
     }
 };
+// Kirjan muokkaaminen
+const updateBook = async (req, res) => {
+    try {
+        const { id } = req.params;
 
-module.exports = {
-    createBook
+        const {
+            title,
+            author,
+            isbn,
+            description,
+            publication_year,
+            cover_image,
+            open_library_id
+        } = req.body;
+
+        // Tarkistetaan löytyykö kirja
+        const existingBook = await pool.query(
+            'SELECT * FROM books WHERE id = $1',
+            [id]
+        );
+
+        if (existingBook.rows.length === 0) {
+            return res.status(404).json({
+                message: 'Kirjaa ei löytynyt.'
+            });
+        }
+        const book = existingBook.rows[0];
+
+// Vain kirjan lisännyt käyttäjä tai admin saa muokata
+if (
+    book.created_by !== req.user.id &&
+    req.user.role !== 'admin'
+) {
+    return res.status(403).json({
+        message: 'Sinulla ei ole oikeutta muokata tätä kirjaa.'
+    });
+}
+        const result = await pool.query(
+            `UPDATE books
+             SET
+                title = $1,
+                author = $2,
+                isbn = $3,
+                description = $4,
+                publication_year = $5,
+                cover_image = $6,
+                open_library_id = $7
+             WHERE id = $8
+             RETURNING *`,
+            [
+                title,
+                author,
+                isbn || null,
+                description || null,
+                publication_year ?? null,
+                cover_image || null,
+                open_library_id || null,
+                id
+            ]
+        );
+
+        res.status(200).json({
+            message: 'Kirja päivitettiin onnistuneesti.',
+            book: result.rows[0]
+        });
+
+    } catch (error) {
+        console.error('Kirjan päivittäminen epäonnistui:', error.message);
+
+        res.status(500).json({
+            message: 'Kirjan päivittäminen epäonnistui.'
+        });
+    }
 };
+// Kirjan poistaminen
+const deleteBook = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        // Tarkistetaan löytyykö kirja
+        const existingBook = await pool.query(
+            'SELECT * FROM books WHERE id = $1',
+            [id]
+        );
+
+        if (existingBook.rows.length === 0) {
+            return res.status(404).json({
+                message: 'Kirjaa ei löytynyt.'
+            });
+        }
+
+        const book = existingBook.rows[0];
+
+        // Vain omistaja tai admin saa poistaa
+        if (
+            book.created_by !== req.user.id &&
+            req.user.role !== 'admin'
+        ) {
+            return res.status(403).json({
+                message: 'Sinulla ei ole oikeutta poistaa tätä kirjaa.'
+            });
+        }
+
+        const result = await pool.query(
+            'DELETE FROM books WHERE id = $1 RETURNING *',
+            [id]
+        );
+
+        res.status(200).json({
+            message: 'Kirja poistettiin onnistuneesti.',
+            book: result.rows[0]
+        });
+
+    } catch (error) {
+        console.error('Kirjan poistaminen epäonnistui:', error.message);
+
+        res.status(500).json({
+            message: 'Kirjan poistaminen epäonnistui.'
+        });
+    }
+};
+
 
 // Kaikkien kirjojen hakeminen (KI-07 Kirjalistaus)
 // Julkinen: kirjalistan voi nähdä myös kirjautumatta
@@ -136,5 +254,7 @@ const getBookById = async (req, res) => {
 module.exports = {
     createBook,
     getBooks,
-    getBookById
+    getBookById,
+    updateBook,
+    deleteBook
 };
