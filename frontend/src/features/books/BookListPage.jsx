@@ -10,7 +10,8 @@ import MainLayout from "../../components/layout/MainLayout";
 function BookListPage() {
   const [books, setBooks] = useState([]);       
   const [loading, setLoading] = useState(true); 
-  const [error, setError] = useState("");       
+  const [error, setError] = useState("");  
+  const [searchTerm, setSearchTerm] = useState(""); // KI-09: hakusana     
 
   // Haetaan kirjat kerran kun sivu avataan
   useEffect(() => {
@@ -28,10 +29,23 @@ function BookListPage() {
     fetchBooks();
   }, []);
 
+    //Näytetään vain kirjat, joiden nimessä on hakusana
+  const filteredBooks = books.filter((book) =>
+    book.title.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <MainLayout>
     <div className="book-list-page">
       <h1>Kirjat</h1>
+            {/* hakukenttä */}
+      <input
+        type="text"
+        className="book-search"
+        placeholder="Hae kirjan nimellä..."
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+      />
 
       {/* Näytetään eri sisältö tilanteen mukaan */}
       {loading && <p>Ladataan kirjoja…</p>}
@@ -41,10 +55,13 @@ function BookListPage() {
       {!loading && !error && books.length === 0 && (
         <p>Kirjoja ei vielä ole. <Link to="/add-book">Lisää ensimmäinen kirja</Link></p>
       )}
+            {!loading && !error && books.length > 0 && filteredBooks.length === 0 && (
+        <p>Hakusanalla ei löytynyt kirjoja.</p>
+      )}
 
       {/* Kirjalista jokainen kirja on kortti joka vie kirjan omalle sivulle */}
       <ul className="book-list">
-        {books.map((book) => (
+        {filteredBooks.map((book) => (
           <li key={book.id} className="book-card">
             <Link to={`/books/${book.id}`}>
               <h2>{book.title}</h2>
