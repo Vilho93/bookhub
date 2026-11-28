@@ -107,7 +107,116 @@ const login = async (req, res) => {
   }
 };
 
+// salasanan vaihto -funktio
+const changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({
+        error: "Nykyinen ja uusi salasana ovat pakollisia",
+      });
+    }
+
+    const userResult = await pool.query(
+      "SELECT password_hash FROM users WHERE id = $1",
+      [req.user.id],
+    );
+
+    if (userResult.rows.length === 0) {
+      return res.status(404).json({
+        error: "Käyttäjää ei löytynyt",
+      });
+    }
+
+    const user = userResult.rows[0];
+
+    const passwordMatch = await bcrypt.compare(
+      currentPassword,
+      user.password_hash,
+    );
+
+    if (!passwordMatch) {
+      return res.status(401).json({
+        error: "Nykyinen salasana on virheellinen",
+      });
+    }
+
+    const newPasswordHash = await bcrypt.hash(newPassword, 10);
+
+    await pool.query(
+      "UPDATE users SET password_hash = $1 WHERE id = $2",
+      [newPasswordHash, req.user.id],
+    );
+
+    return res.status(200).json({
+      message: "Salasana vaihdettiin onnistuneesti",
+    });
+  } catch (error) {
+    console.error("Virhe salasanan vaihtamisessa:", error);
+
+    return res.status(500).json({
+      error: "Salasanan vaihtaminen epäonnistui",
+    });
+  }
+};
+
+// tilin poisto -funktio
+const deleteAccount = async (req, res) => {
+  try {
+    const { password } = req.body;
+
+    if (!password) {
+      return res.status(400).json({
+        error: "Salasana on pakollinen",
+      });
+    }
+
+    const userResult = await pool.query(
+      "SELECT password_hash FROM users WHERE id = $1",
+      [req.user.id],
+    );
+
+    if (userResult.rows.length === 0) {
+      return res.status(404).json({
+        error: "Käyttäjää ei löytynyt",
+      });
+    }
+
+    const user = userResult.rows[0];
+
+    const passwordMatch = await bcrypt.compare(
+      password,
+      user.password_hash,
+    );
+
+    if (!passwordMatch) {
+      return res.status(401).json({
+        error: "Virheellinen salasana",
+      });
+    }
+
+    await pool.query(
+      "DELETE FROM users WHERE id = $1",
+      [req.user.id],
+    );
+
+    return res.status(200).json({
+      message: "Käyttäjätili poistettiin onnistuneesti",
+    });
+  } catch (error) {
+    console.error("Virhe käyttäjätilin poistamisessa:", error);
+
+    return res.status(500).json({
+      error: "Käyttäjätilin poistaminen epäonnistui",
+    });
+  }
+};
+
+
 module.exports = {
   register,
   login,
+  changePassword,
+  deleteAccount
 };
