@@ -52,3 +52,19 @@
 .book-list-page p a {
   color: var(--color-tan);
 }
+/* KI-09: hakukenttä */
+.book-search {
+  width: 100%;
+  max-width: 400px;
+  padding: 10px 14px;
+  margin-bottom: 20px;
+  font-size: 1rem;
+  border: 1px solid var(--color-navy);
+  border-radius: 8px;
+  background-color: white;
+}
+
+.book-search:focus {
+  outline: none;
+  border-color: var(--color-tan);
+}
