@@ -29,9 +29,11 @@ function BookListPage() {
     fetchBooks();
   }, []);
 
-    //Näytetään vain kirjat, joiden nimessä on hakusana
+      // KI-09 ja KI-10: näytetään kirjat, joiden nimessä tai kirjailijassa on hakusana
+  const search = searchTerm.toLowerCase();
   const filteredBooks = books.filter((book) =>
-    book.title.toLowerCase().includes(searchTerm.toLowerCase())
+    book.title.toLowerCase().includes(search) ||
+    (book.author || "").toLowerCase().includes(search)
   );
 
   return (
@@ -42,7 +44,7 @@ function BookListPage() {
       <input
         type="text"
         className="book-search"
-        placeholder="Hae kirjan nimellä..."
+        placeholder="Hae nimellä tai kirjailijalla..."
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
       />
