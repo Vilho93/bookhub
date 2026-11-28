@@ -58,3 +58,12 @@
   color: var(--color-tan);
   font-weight: bold;
 }
+.book-details-cover {
+  width: 280px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto 24px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}

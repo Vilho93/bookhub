@@ -1,7 +1,6 @@
-// Hakee yhden kirjan backendist ja näyttää sen tiedot
+// Hakee yhden kirjan backendistä ja näyttää sen tiedot
 
 import { useState, useEffect } from "react";
-// useParams: lukee osoitteesta kirjan id (esim. /books/695002dc-...)
 import { useParams, Link } from "react-router-dom";
 import bookService from "../../services/bookService";
 import "./BookDetailsPage.css";
@@ -9,6 +8,7 @@ import MainLayout from "../../components/layout/MainLayout";
 
 function BookDetailsPage() {
   const { id } = useParams();
+
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -30,50 +30,89 @@ function BookDetailsPage() {
   }, [id]);
 
   if (loading) {
-    return <MainLayout><p className="book-details-page">Ladataan kirjaa…</p></MainLayout>;
+    return (
+      <MainLayout>
+        <p className="book-details-page">
+          Ladataan kirjaa…
+        </p>
+      </MainLayout>
+    );
   }
 
   if (error) {
     return (
       <MainLayout>
-      <div className="book-details-page">
-        <p className="book-details-error">{error}</p>
-        <Link to="/books">← Takaisin kirjalistaan</Link>
-      </div>
+        <div className="book-details-page">
+          <p className="book-details-error">{error}</p>
+          <Link to="/books">
+            ← Takaisin kirjalistaan
+          </Link>
+        </div>
       </MainLayout>
     );
   }
 
   return (
     <MainLayout>
-    <div className="book-details-page">
-      <Link to="/books">← Takaisin kirjalistaan</Link>
+      <div className="book-details-page">
+        <Link to="/books">
+          ← Takaisin kirjalistaan
+        </Link>
 
-      <div className="book-details-layout">
-        {/* Vasen puoli: kirjan tiedot tietokannasta */}
-        <section className="book-details-box">
-          <h1>{book.title}</h1>
-          <p className="book-details-author">{book.author}</p>
+        <div className="book-details-layout">
 
-          {book.publication_year && <p>Julkaisuvuosi: {book.publication_year}</p>}
-          {book.isbn && <p>ISBN: {book.isbn}</p>}
-          {book.description && <p className="book-details-description">{book.description}</p>}
-        </section>
-
-        {/* Oikea puoli: arviot ja arvostelut  */}
-        <aside className="book-details-side">
+          {/* Vasen puoli: kirjan tiedot */}
           <section className="book-details-box">
-            <h2>Tähtiarvioiden keskiarvo</h2>
-            <p>Ei vielä arvioita.</p>
+
+            {book.cover_image && (
+              <img
+                src={book.cover_image}
+                alt={book.title}
+                className="book-details-cover"
+              />
+            )}
+
+            <h1>{book.title}</h1>
+
+            <p className="book-details-author">
+              {book.author}
+            </p>
+
+            {book.publication_year && (
+              <p>
+                Julkaisuvuosi: {book.publication_year}
+              </p>
+            )}
+
+            {book.isbn && (
+              <p>
+                ISBN: {book.isbn}
+              </p>
+            )}
+
+            {book.description && (
+              <p className="book-details-description">
+                {book.description}
+              </p>
+            )}
           </section>
 
-          <section className="book-details-box">
-            <h2>Viimeisimmät arvostelut</h2>
-            <p>Ei vielä arvosteluja.</p>
-          </section>
-        </aside>
+          {/* Oikea puoli: arviot ja arvostelut */}
+          <aside className="book-details-side">
+
+            <section className="book-details-box">
+              <h2>Tähtiarvioiden keskiarvo</h2>
+              <p>Ei vielä arvioita.</p>
+            </section>
+
+            <section className="book-details-box">
+              <h2>Viimeisimmät arvostelut</h2>
+              <p>Ei vielä arvosteluja.</p>
+            </section>
+
+          </aside>
+        </div>
       </div>
-    </div>
     </MainLayout>
   );
 }
