@@ -1,4 +1,4 @@
-// Hakutoiminnot (KI-09 ja KI-10) lisätään tälle sivulle myöhemmin
+// Kirjalista (KI-07) ja haku nimellä (KI-09) tai kirjailijalla (KI-10)
 
 // useState muistaa tiedot ja useEffect suoritetaan kun sivu avataan
 import { useState, useEffect } from "react";
@@ -29,20 +29,22 @@ function BookListPage() {
     fetchBooks();
   }, []);
 
-    //Näytetään vain kirjat, joiden nimessä on hakusana
+  // KI-09 ja KI-10: näytetään kirjat, joiden nimessä tai kirjailijassa on hakusana
+  const search = searchTerm.toLowerCase();
   const filteredBooks = books.filter((book) =>
-    book.title.toLowerCase().includes(searchTerm.toLowerCase())
+    book.title.toLowerCase().includes(search) ||
+    (book.author || "").toLowerCase().includes(search)
   );
 
   return (
     <MainLayout>
     <div className="book-list-page">
       <h1>Kirjat</h1>
-            {/* hakukenttä */}
+      {/* hakukenttä */}
       <input
         type="text"
         className="book-search"
-        placeholder="Hae kirjan nimellä..."
+        placeholder="Hae nimellä tai kirjailijalla..."
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
       />
@@ -55,7 +57,7 @@ function BookListPage() {
       {!loading && !error && books.length === 0 && (
         <p>Kirjoja ei vielä ole. <Link to="/add-book">Lisää ensimmäinen kirja</Link></p>
       )}
-            {!loading && !error && books.length > 0 && filteredBooks.length === 0 && (
+      {!loading && !error && books.length > 0 && filteredBooks.length === 0 && (
         <p>Hakusanalla ei löytynyt kirjoja.</p>
       )}
 
