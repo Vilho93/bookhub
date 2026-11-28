@@ -213,10 +213,47 @@ const deleteAccount = async (req, res) => {
   }
 };
 
+// tilinpoisto -funktio Adminille
+const deleteUserByAdmin = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    if (!userId) {
+      return res.status(400).json({
+        error: "Käyttäjän ID puuttuu",
+      });
+    }
+
+    const result = await pool.query(
+      "DELETE FROM users WHERE id = $1 RETURNING id",
+      [userId],
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        error: "Käyttäjää ei löytynyt",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Käyttäjätili poistettiin onnistuneesti",
+    });
+  } catch (error) {
+    console.error("Admin käyttäjän poistovirhe:", error.message);
+    console.error(error);
+    
+
+    return res.status(500).json({
+      error: "Käyttäjätilin poistaminen epäonnistui",
+    });
+  }
+};
+
 
 module.exports = {
   register,
   login,
   changePassword,
-  deleteAccount
+  deleteAccount,
+  deleteUserByAdmin,
 };
