@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 // useParams: lukee osoitteesta kirjan id (esim. /books/695002dc-...)
 import { useParams, Link } from "react-router-dom";
 import bookService from "../../services/bookService";
+import readingService from "../../services/readingService";
 import "./BookDetailsPage.css";
 import MainLayout from "../../components/layout/MainLayout";
 
@@ -12,7 +13,61 @@ function BookDetailsPage() {
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [status, setStatus] = useState("want_to_read");
 
+  const [startDate, setStartDate] = useState("");
+
+  const [endDate, setEndDate] = useState("");
+
+  const [saveMessage, setSaveMessage] = useState("");
+
+  const [readingExists, setReadingExists] = useState(false);
+
+  const [isEditing, setIsEditing] = useState(false);
+
+  const isLoggedIn = !!localStorage.getItem("bookhubToken");
+
+  const statusLabels = {
+    want_to_read: "Haluan lukea",
+    reading: "Luen parhaillaan",
+    finished: "Luettu",
+    abandoned: "Keskeytetty",
+  };
+
+  const handleSaveReading = async () => {
+    try {
+      if (readingExists) {
+        await readingService.updateReadingStatus(id, {
+          status,
+          start_date: startDate || null,
+          end_date: endDate || null,
+        });
+
+        setSaveMessage("Lukutila päivitetty.");
+        setTimeout(() => {
+          setSaveMessage("");
+        }, 3000);
+        setIsEditing(false);
+      } else {
+        await readingService.createReadingStatus({
+          book_id: id,
+          status,
+          start_date: startDate || null,
+          end_date: endDate || null,
+        });
+
+        setReadingExists(true);
+
+        setSaveMessage("Lukutila tallennettu.");
+        setTimeout(() => {
+          setSaveMessage("");
+        }, 3000);
+        setIsEditing(false);
+      }
+    } catch (error) {
+      setSaveMessage(error.message);
+    }
+  };
   // Haetaan kirja kun sivu avataan tai id vaihtuu
   useEffect(() => {
     async function fetchBook() {
@@ -29,51 +84,192 @@ function BookDetailsPage() {
     fetchBook();
   }, [id]);
 
+  useEffect(() => {
+    if (!isLoggedIn) {
+      return;
+    }
+
+    async function fetchReadingStatus() {
+      try {
+        const data = await readingService.getReadingStatusByBookId(id);
+
+        if (data) {
+          setReadingExists(true);
+
+          setStatus(data.status);
+
+          setStartDate(data.start_date ? data.start_date.slice(0, 10) : "");
+
+          setEndDate(data.end_date ? data.end_date.slice(0, 10) : "");
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    fetchReadingStatus();
+  }, [id, isLoggedIn]);
+
   if (loading) {
-    return <MainLayout><p className="book-details-page">Ladataan kirjaa…</p></MainLayout>;
+    return (
+      <MainLayout>
+        <p className="book-details-page">Ladataan kirjaa…</p>
+      </MainLayout>
+    );
   }
 
   if (error) {
     return (
       <MainLayout>
-      <div className="book-details-page">
-        <p className="book-details-error">{error}</p>
-        <Link to="/books">← Takaisin kirjalistaan</Link>
-      </div>
+        <div className="book-details-page">
+          <p className="book-details-error">{error}</p>
+          <Link to="/books">← Takaisin kirjalistaan</Link>
+        </div>
       </MainLayout>
     );
   }
 
   return (
     <MainLayout>
-    <div className="book-details-page">
-      <Link to="/books">← Takaisin kirjalistaan</Link>
+      <div className="book-details-page">
+        <Link to="/books">← Takaisin kirjalistaan</Link>
 
-      <div className="book-details-layout">
-        {/* Vasen puoli: kirjan tiedot tietokannasta */}
-        <section className="book-details-box">
-          <h1>{book.title}</h1>
-          <p className="book-details-author">{book.author}</p>
-
-          {book.publication_year && <p>Julkaisuvuosi: {book.publication_year}</p>}
-          {book.isbn && <p>ISBN: {book.isbn}</p>}
-          {book.description && <p className="book-details-description">{book.description}</p>}
-        </section>
-
-        {/* Oikea puoli: arviot ja arvostelut  */}
-        <aside className="book-details-side">
+        <div className="book-details-layout">
+          {/* Vasen puoli: kirjan tiedot tietokannasta */}
           <section className="book-details-box">
-            <h2>Tähtiarvioiden keskiarvo</h2>
-            <p>Ei vielä arvioita.</p>
+            <h1>{book.title}</h1>
+            <p className="book-details-author">{book.author}</p>
+            {book.publication_year && (
+              <p>Julkaisuvuosi: {book.publication_year}</p>
+            )}
+            {book.isbn && <p>ISBN: {book.isbn}</p>}
+            {book.description && (
+              <p className="book-details-description">{book.description}</p>
+            )}
+            {!isLoggedIn && (
+              <div className="reading-card">
+                <h2>📖 Lukemisen seuranta</h2>
+
+                <p>
+                  Kirjaudu sisään tallentaaksesi lukutilan ja seurataksesi
+                  lukuhistoriaasi.
+                </p>
+              </div>
+            )}
+
+            {isLoggedIn && (
+              <>
+                <hr />
+
+                <div className="reading-card">
+                  <h2>Lukemisen seuranta</h2>
+
+                  {!readingExists && (
+                    <>
+                      <p>Kirjaa ei ole vielä lisätty lukutiloihin.</p>
+
+                      <button onClick={() => setIsEditing(true)}>
+                        Lisää lukutilaan
+                      </button>
+                    </>
+                  )}
+
+                  {readingExists && (
+                    <>
+                      <span className={`reading-status-badge status-${status}`}>
+                        {statusLabels[status]}
+                      </span>
+
+                      <div className="reading-summary">
+                        <p>
+                          <strong>Aloitettu:</strong>{" "}
+                          {startDate
+                            ? new Date(startDate).toLocaleDateString("fi-FI")
+                            : "-"}
+                        </p>
+
+                        <p>
+                          <strong>Lopetettu:</strong>{" "}
+                          {endDate
+                            ? new Date(endDate).toLocaleDateString("fi-FI")
+                            : "-"}
+                        </p>
+                      </div>
+
+                      <button onClick={() => setIsEditing(!isEditing)}>
+                        Muokkaa lukutilaa
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {isEditing && (
+                  <div className="reading-edit">
+                    <label>Lukutila</label>
+
+                    <select
+                      value={status}
+                      onChange={(e) => setStatus(e.target.value)}
+                    >
+                      <option value="want_to_read">Haluan lukea</option>
+
+                      <option value="reading">Luen parhaillaan</option>
+
+                      <option value="finished">Luettu</option>
+
+                      <option value="abandoned">Keskeytetty</option>
+                    </select>
+
+                    <br />
+                    <br />
+
+                    <label>Aloituspäivä</label>
+
+                    <input
+                      type="date"
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                    />
+
+                    <br />
+                    <br />
+
+                    <label>Lopetuspäivä</label>
+
+                    <input
+                      type="date"
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                    />
+
+                    <br />
+                    <br />
+
+                    <button onClick={handleSaveReading}>
+                      Tallenna muutokset
+                    </button>
+                  </div>
+                )}
+
+                {saveMessage && <p>{saveMessage}</p>}
+              </>
+            )}
           </section>
 
-          <section className="book-details-box">
-            <h2>Viimeisimmät arvostelut</h2>
-            <p>Ei vielä arvosteluja.</p>
-          </section>
-        </aside>
+          {/* Oikea puoli: arviot ja arvostelut  */}
+          <aside className="book-details-side">
+            <section className="book-details-box">
+              <h2>Tähtiarvioiden keskiarvo</h2>
+              <p>Ei vielä arvioita.</p>
+            </section>
+
+            <section className="book-details-box">
+              <h2>Viimeisimmät arvostelut</h2>
+              <p>Ei vielä arvosteluja.</p>
+            </section>
+          </aside>
+        </div>
       </div>
-    </div>
     </MainLayout>
   );
 }

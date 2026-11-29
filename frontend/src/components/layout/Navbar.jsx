@@ -9,6 +9,11 @@ import "./Navbar.css";
 
 function Navbar() {
 
+  const isLoggedIn =
+  !!localStorage.getItem(
+    "bookhubToken"
+  );
+
   const navigate =
     useNavigate();
 
@@ -45,37 +50,47 @@ function Navbar() {
       </button>
 
       <div
-        className={`navbar-links ${
-          menuOpen
-            ? "active"
-            : ""
-        }`}
+  className={`navbar-links ${
+    menuOpen
+      ? "active"
+      : ""
+  }`}
+>
+
+  <Link to="/">
+    Home
+  </Link>
+
+  <Link to="/books">
+    Haku
+  </Link>
+
+  {isLoggedIn && (
+    <>
+      <Link to="/add-book">
+        Lisää kirja
+      </Link>
+
+      <Link to="/profile">
+        Profiili
+      </Link>
+
+      <button
+        className="logout-button"
+        onClick={logout}
       >
+        Log out
+      </button>
+    </>
+  )}
 
-        <Link to="/">
-          Home
-        </Link>
+  {!isLoggedIn && (
+    <Link to="/login">
+      Login
+    </Link>
+  )}
 
-        <Link to="/books">
-          Haku
-        </Link>
-
-        <Link to="/add-book">
-          Lisää kirja
-        </Link>
-
-        <Link to="/profile">
-          Profiili
-        </Link>
-
-        <button
-          className="logout-button"
-          onClick={logout}
-        >
-          Log out
-        </button>
-
-      </div>
+</div>
 
     </nav>
   );
