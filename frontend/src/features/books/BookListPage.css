@@ -68,3 +68,12 @@
   outline: none;
   border-color: var(--color-tan);
 }
+
+.book-cover {
+  width: 80px;
+  height: 120px;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto 10px;
+  border-radius: 4px;
+}
