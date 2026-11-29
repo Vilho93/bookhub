@@ -1,5 +1,6 @@
 import { useState } from "react";
 import reviewService from "../../services/reviewService";
+import "./ReviewForm.css";
 
 function ReviewForm({ bookId }) {
   // Tallennetaan käyttäjän valitsema arvosana
@@ -72,7 +73,9 @@ console.log(
       )}
 
       {errorMessage && (
-        <p>{errorMessage}</p>
+      <p className="review-error">
+      {errorMessage}
+      </p>
       )}
 
       <label htmlFor="rating">
