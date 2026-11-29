@@ -8,7 +8,12 @@ function ReviewForm({ bookId }) {
   // Tallennetaan käyttäjän kirjoittama arvostelu
   const [reviewText, setReviewText] = useState("");
 
-  // Kutsutaan kun lomake lähetetään
+  // Tallennetaan mahdollinen virheviesti
+  const [errorMessage, setErrorMessage] = useState("");
+
+  // Tallennetaan onnistumisviesti
+  const [successMessage, setSuccessMessage] = useState("");
+
 // Kutsutaan kun lomake lähetetään
 const handleSubmit = async (event) => {
   // Estää sivun uudelleenlatauksen
@@ -23,30 +28,52 @@ const handleSubmit = async (event) => {
     };
 
     // Lähetetään arvostelu backendille
-    const response = await reviewService.createReview(
-      reviewData
-    );
-    alert("Arvostelu tallennettu onnistuneesti!");
+  const response = await reviewService.createReview(
+    reviewData
+);
 
-    setRating(1); // lomake palautuu alkuun onnistuneen arvostelun jälkeen
-    setReviewText("");
+// Tyhjennetään mahdollinen vanha virheviesti
+  setErrorMessage("");
 
-    console.log(
-      "Arvostelu tallennettu:",
-      response
-    );
+// Näytetään onnistumisviesti käyttäjälle
+  setSuccessMessage("Arvostelu tallennettu onnistuneesti!");
+
+// Tyhjennetään lomake
+  setRating(1);
+  setReviewText("");
+
+console.log(
+  "Arvostelu tallennettu:",
+  response
+);
 
   } catch (error) {
-    console.error(
-      "Arvostelun tallennus epäonnistui:",
-      error.message
-    );
+  // Poistetaan mahdollinen vanha onnistumisviesti
+  setSuccessMessage("");
+
+  // Näytetään virhe käyttäjälle
+  setErrorMessage(error.message);
+
+  console.error(
+    "Arvostelun tallennus epäonnistui:",
+    error.message
+  );
   }
 };
 
   return (
     <form onSubmit={handleSubmit}>
       <h3>Lisää arvostelu</h3>
+
+      {successMessage && (
+        <p className="review-success">
+      {successMessage}
+      </p>
+      )}
+
+      {errorMessage && (
+        <p>{errorMessage}</p>
+      )}
 
       <label htmlFor="rating">
         Arvosana
