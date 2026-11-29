@@ -6,6 +6,7 @@ import { useParams, Link } from "react-router-dom";
 import bookService from "../../services/bookService";
 import "./BookDetailsPage.css";
 import MainLayout from "../../components/layout/MainLayout";
+import ReviewForm from "../reviews/ReviewForm"; //arvostelulomakkeen tuonti
 
 function BookDetailsPage() {
   const { id } = useParams();
@@ -65,6 +66,10 @@ function BookDetailsPage() {
           <section className="book-details-box">
             <h2>Tähtiarvioiden keskiarvo</h2>
             <p>Ei vielä arvioita.</p>
+          </section>
+
+          <section className="book-details-box">
+            <ReviewForm bookId={book.id} />
           </section>
 
           <section className="book-details-box">
