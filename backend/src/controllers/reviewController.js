@@ -77,6 +77,36 @@ const getReviews = async (req, res) => {
     });
   }
 };
+// Hakee kaikki tietyn kirjan arvostelut
+const getReviewsByBook = async (req, res) => {
+  try {
+
+    // Haetaan kirjan id URL-osoitteesta
+    const bookId = req.params.bookId;
+
+    const result = await pool.query(
+      `
+      SELECT *
+      FROM reviews
+      WHERE book_id = $1
+      ORDER BY created_at DESC
+      `,
+      [bookId]
+    );
+
+    return res.status(200).json(result.rows);
+
+  } catch (error) {
+
+    console.error(error);
+
+    return res.status(500).json({
+      error: "Kirjan arvostelujen haku epäonnistui"
+    });
+
+  }
+};
+
 
 const updateReview = async (req, res) => {
   try {
@@ -196,6 +226,7 @@ return res.status(200).json({
 module.exports = {
   createReview,
   getReviews,
+  getReviewsByBook,
   updateReview,
   deleteReview
 };
