@@ -5,6 +5,8 @@ const authRoutes = require("./routes/authRoutes");
 const bookRoutes = require("./routes/bookRoutes");
 const authenticateToken = require("./middleware/authenticateToken");
 const reviewRoutes = require("./routes/reviewRoutes");
+const commentRoutes = require("./routes/commentRoutes");
+const readingRoutes = require("./routes/readingRoutes");
 
 const app = express();
 const PORT = 3000;
@@ -17,6 +19,9 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/books", bookRoutes);
 app.use("/api/reviews", reviewRoutes);
+app.use("/api/comments", commentRoutes);
+app.use("/api/reading", readingRoutes);
+
 
 // Testireitti
 app.get("/", (req, res) => {

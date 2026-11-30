@@ -1,37 +1,42 @@
-// Arvosteluihin liittyvän API:n osoite
+// Arvosteluihin liittyvät API-kutsut
 const API_URL = "http://localhost:3000/api/reviews";
 
-/**
- * Luo uuden arvostelun
- * @param {Object} reviewData
- * @returns {Promise<Object>}
- */
+// Luo uuden arvostelun (AR-06)
 const createReview = async (reviewData) => {
-
-  // Haetaan käyttäjän token localStoragesta
   const token = localStorage.getItem("bookhubToken");
 
-  // Lähetetään POST-pyyntö backendille
   const response = await fetch(API_URL, {
     method: "POST",
-
     headers: {
       "Content-Type": "application/json",
-
-      // Lähetetään token mukana
-      Authorization: `Bearer ${token}`
+      Authorization: `Bearer ${token}`,
     },
-
-    // Muutetaan JS-objekti JSON-muotoon
-    body: JSON.stringify(reviewData)
+    body: JSON.stringify(reviewData),
   });
 
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(
-      data.error || "Arvostelun luonti epäonnistui"
-    );
+    throw new Error(data.error || "Arvostelun luonti epäonnistui");
+  }
+
+  return data;
+};
+
+// Hakee kirjautuneen käyttäjän omat arvostelut (PR-06)
+const getMyReviews = async () => {
+  const token = localStorage.getItem("bookhubToken");
+
+  const response = await fetch(API_URL, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Arvostelujen hakeminen epäonnistui");
   }
 
   return data;
@@ -62,5 +67,7 @@ const getReviewsByBook = async (bookId) => {
 
 export default {
   createReview,
-  getReviewsByBook
+  getReviewsByBook,
+  getMyReviews
+
 };

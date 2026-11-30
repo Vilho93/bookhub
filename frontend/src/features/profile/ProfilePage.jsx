@@ -4,6 +4,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import MainLayout from "../../components/layout/MainLayout";
+import reviewService from "../../services/reviewService";
 import "./ProfilePage.css";
 
 // Profiilin tilastot
@@ -20,6 +21,7 @@ const STATS = [
 function ProfilePage() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
+    const [reviewCount, setReviewCount] = useState(null); // PR-06
 
   // Haetaan kirjautunut käyttäjä localStoragesta kun sivu avataan
   useEffect(() => {
@@ -34,8 +36,18 @@ function ProfilePage() {
 
     // bookhubUser sisältää kirjautumisessa tallennetun käyttäjänimen
     setUser({ username: savedUser });
+    
+    // PR-06: haetaan käyttäjän arvostelut ja lasketaan niiden määrä
+    reviewService
+      .getMyReviews()
+      .then((reviews) => setReviewCount(reviews.length))
+      .catch(() => setReviewCount(null));
   }, [navigate]);
 
+    // Tilastojen arvot puuttuvat näytetään viivana
+  const statValues = {
+    "Arvostelujen määrä": reviewCount,
+  };
   // Ei näytetä mitään ennen kuin käyttäjä on haettu
   if (!user) {
     return null;
@@ -66,7 +78,7 @@ function ProfilePage() {
               {STATS.map((stat) => (
                 <li key={stat} className="profile-stat">
                   <span>{stat}</span>
-                  <strong>–</strong>
+                  <strong>{statValues[stat] ?? "–"}</strong>
                 </li>
               ))}
             </ul>
