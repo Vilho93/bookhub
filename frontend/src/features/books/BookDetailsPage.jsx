@@ -112,43 +112,31 @@ function BookDetailsPage() {
 
   if (loading) {
     return (
-      (
       <MainLayout>
-        
-        <p className="book-details-page">
-          Ladataan kirjaa…
-        </p>
-      
+        <p className="book-details-page">Ladataan kirjaa…</p>
       </MainLayout>
-    )
     );
   }
 
   if (error) {
     return (
       <MainLayout>
-          <div className="book-details-page">
-            <p className="book-details-error">{error}</p>
-            <Link to="/books">
-            ← Takaisin kirjalistaan
-          </Link>
-          </div>
+        <div className="book-details-page">
+          <p className="book-details-error">{error}</p>
+          <Link to="/books">← Takaisin kirjalistaan</Link>
+        </div>
       </MainLayout>
     );
   }
 
   return (
     <MainLayout>
-        <div className="book-details-page">
-          <Link to="/books">
-          ← Takaisin kirjalistaan
-        </Link>
+      <div className="book-details-page">
+        <Link to="/books">← Takaisin kirjalistaan</Link>
 
         <div className="book-details-layout">
-
           {/* Vasen puoli: kirjan tiedot */}
           <section className="book-details-box">
-
             {book.cover_image && (
               <img
                 src={book.cover_image}
@@ -159,26 +147,16 @@ function BookDetailsPage() {
 
             <h1>{book.title}</h1>
 
-            <p className="book-details-author">
-              {book.author}
-            </p>
+            <p className="book-details-author">{book.author}</p>
 
             {book.publication_year && (
-              <p>
-                Julkaisuvuosi: {book.publication_year}
-              </p>
+              <p>Julkaisuvuosi: {book.publication_year}</p>
             )}
 
-            {book.isbn && (
-              <p>
-                ISBN: {book.isbn}
-              </p>
-            )}
+            {book.isbn && <p>ISBN: {book.isbn}</p>}
 
             {book.description && (
-              <p className="book-details-description">
-                {book.description}
-              </p>
+              <p className="book-details-description">{book.description}</p>
             )}
             {!isLoggedIn && (
               <div className="reading-card">
@@ -194,48 +172,51 @@ function BookDetailsPage() {
             {isLoggedIn && (
               <>
                 <hr />
+                {!isEditing && (
+                  <div className="reading-card">
+                    <h2>Lukemisen seuranta</h2>
 
-                <div className="reading-card">
-                  <h2>Lukemisen seuranta</h2>
+                    {!readingExists && (
+                      <>
+                        <p>Kirjaa ei ole vielä lisätty lukutiloihin.</p>
 
-                  {!readingExists && (
-                    <>
-                      <p>Kirjaa ei ole vielä lisätty lukutiloihin.</p>
+                        <button onClick={() => setIsEditing(true)}>
+                          Lisää lukutilaan
+                        </button>
+                      </>
+                    )}
 
-                      <button onClick={() => setIsEditing(true)}>
-                        Lisää lukutilaan
-                      </button>
-                    </>
-                  )}
+                    {readingExists && (
+                      <>
+                        <span
+                          className={`reading-status-badge status-${status}`}
+                        >
+                          {statusLabels[status]}
+                        </span>
 
-                  {readingExists && (
-                    <>
-                      <span className={`reading-status-badge status-${status}`}>
-                        {statusLabels[status]}
-                      </span>
+                        <div className="reading-summary">
+                          <p>
+                            <strong>Aloitettu:</strong>{" "}
+                            {startDate
+                              ? new Date(startDate).toLocaleDateString("fi-FI")
+                              : "-"}
+                          </p>
 
-                      <div className="reading-summary">
-                        <p>
-                          <strong>Aloitettu:</strong>{" "}
-                          {startDate
-                            ? new Date(startDate).toLocaleDateString("fi-FI")
-                            : "-"}
-                        </p>
+                          <p>
+                            <strong>Lopetettu:</strong>{" "}
+                            {endDate
+                              ? new Date(endDate).toLocaleDateString("fi-FI")
+                              : "-"}
+                          </p>
+                        </div>
 
-                        <p>
-                          <strong>Lopetettu:</strong>{" "}
-                          {endDate
-                            ? new Date(endDate).toLocaleDateString("fi-FI")
-                            : "-"}
-                        </p>
-                      </div>
-
-                      <button onClick={() => setIsEditing(!isEditing)}>
-                        Muokkaa lukutilaa
-                      </button>
-                    </>
-                  )}
-                </div>
+                        <button onClick={() => setIsEditing(!isEditing)}>
+                          Muokkaa lukutilaa
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
 
                 {isEditing && (
                   <div className="reading-edit">
@@ -281,6 +262,10 @@ function BookDetailsPage() {
 
                     <button onClick={handleSaveReading}>
                       Tallenna muutokset
+                    </button>
+
+                    <button type="button" onClick={() => setIsEditing(false)}>
+                      Peruuta
                     </button>
                   </div>
                 )}
