@@ -42,7 +42,32 @@ const getMyReviews = async () => {
   return data;
 };
 
+
+/**
+ * Hakee tietyn kirjan kaikki arvostelut
+ * @param {string} bookId
+ * @returns {Promise<Array>}
+ */
+const getReviewsByBook = async (bookId) => {
+
+  const response = await fetch(
+    `${API_URL}/book/${bookId}`
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || "Arvostelujen haku epäonnistui"
+    );
+  }
+
+  return data;
+};
+
 export default {
   createReview,
-  getMyReviews,
+  getReviewsByBook,
+  getMyReviews
+
 };

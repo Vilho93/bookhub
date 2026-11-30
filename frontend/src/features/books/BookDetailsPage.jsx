@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import bookService from "../../services/bookService";
+import reviewService from "../../services/reviewService";
 import readingService from "../../services/readingService";
 import "./BookDetailsPage.css";
 import MainLayout from "../../components/layout/MainLayout";
@@ -14,7 +15,31 @@ function BookDetailsPage() {
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // Tallennetaan kirjan arvostelut
+  const [reviews, setReviews] = useState([]);
+  // Lasketaan tähtiarvioiden keskiarvo
+const averageRating =
+  reviews.length > 0
+    ? (
+        reviews.reduce(
+          (sum, review) => sum + review.rating,
+          0
+        ) / reviews.length
+      ).toFixed(1)
+    : null;
+    // Pyöristetään keskiarvo lähimpään kokonaislukuun
+const roundedRating = averageRating
+  ? Math.round(averageRating)
+  : 0;
+
+// Luodaan tähtijono
+const stars =
+  "★".repeat(roundedRating) +
+  "☆".repeat(5 - roundedRating);
+
   const [status, setStatus] = useState("want_to_read");
+
 
   const [startDate, setStartDate] = useState("");
 
@@ -75,6 +100,15 @@ function BookDetailsPage() {
       try {
         const data = await bookService.getBookById(id);
         setBook(data);
+
+        // Haetaan kirjan arvostelut
+        const reviewData =
+        await reviewService.getReviewsByBook(id);
+
+        console.log("Arvostelut:", reviewData);
+
+        setReviews(reviewData);
+        
       } catch (err) {
         setError(err.message);
       } finally {
@@ -280,7 +314,17 @@ function BookDetailsPage() {
           <aside className="book-details-side">
             <section className="book-details-box">
               <h2>Tähtiarvioiden keskiarvo</h2>
+
+              <p>{stars}</p>
+              {averageRating ? (
+                <>
+                <p>Keskiarvo: {averageRating} / 5</p>
+                <p>Arvosteluja yhteensä: {reviews.length}</p>
+              </>
+              ) : (
               <p>Ei vielä arvioita.</p>
+              )}
+              
             </section>
 
           <section className="book-details-box">
