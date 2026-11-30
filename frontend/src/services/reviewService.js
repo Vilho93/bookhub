@@ -1,7 +1,29 @@
-// Arvosteluihin liittyvät API kutsut
+// Arvosteluihin liittyvät API-kutsut
 const API_URL = "http://localhost:3000/api/reviews";
 
-// Hakee kirjautuneen käyttäjän omat arvostelut (vaatii kirjautumisen)
+// Luo uuden arvostelun (AR-06)
+const createReview = async (reviewData) => {
+  const token = localStorage.getItem("bookhubToken");
+
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(reviewData),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Arvostelun luonti epäonnistui");
+  }
+
+  return data;
+};
+
+// Hakee kirjautuneen käyttäjän omat arvostelut (PR-06)
 const getMyReviews = async () => {
   const token = localStorage.getItem("bookhubToken");
 
@@ -21,5 +43,6 @@ const getMyReviews = async () => {
 };
 
 export default {
+  createReview,
   getMyReviews,
 };
