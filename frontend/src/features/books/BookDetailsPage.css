@@ -58,3 +58,187 @@
   color: var(--color-tan);
   font-weight: bold;
 }
+.book-details-cover {
+  width: 280px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto 24px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.reading-card {
+  margin-top: 24px;
+
+  padding: 20px;
+
+  background: rgba(248, 246, 242, 0.85);
+
+  border-radius: 12px;
+
+  border-left: 4px solid var(--color-navy);
+
+  font-family: Arial, sans-serif;
+}
+
+.reading-card h2 {
+  margin-top: 0;
+
+  margin-bottom: 16px;
+
+  font-size: 1.7rem;
+
+  font-family: Georgia, serif;
+}
+
+.reading-status-badge {
+  display: inline-flex;
+
+  align-items: center;
+
+  padding: 5px 12px;
+
+  border-radius: 999px;
+
+  font-size: 0.9rem;
+
+  font-weight: 600;
+
+  color: white;
+
+  margin-bottom: 18px;
+}
+
+.status-want_to_read {
+  background: #d4a373;
+}
+
+.status-reading {
+  background: #1e345f;
+}
+
+.status-finished {
+  background: #2e7d32;
+}
+
+.status-abandoned {
+  background: #757575;
+}
+
+.reading-summary {
+  display: flex;
+
+  gap: 32px;
+
+  flex-wrap: wrap;
+
+  margin-bottom: 20px;
+}
+
+.reading-summary div {
+  min-width: 120px;
+}
+
+.reading-summary strong {
+  display: block;
+
+  font-size: 0.9rem;
+
+  color: var(--color-navy);
+
+  margin-bottom: 4px;
+}
+
+.reading-summary span {
+  font-size: 1rem;
+}
+
+.reading-card button {
+  background: var(--color-navy);
+
+  color: white;
+
+  border: none;
+
+  padding: 10px 18px;
+
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  font-size: 0.95rem;
+
+  transition: 0.2s ease;
+}
+
+.reading-card button:hover {
+  opacity: 0.9;
+}
+
+.reading-edit {
+  margin-top: 20px;
+
+  padding-top: 20px;
+
+  border-top: 1px solid rgba(30, 52, 95, 0.15);
+}
+
+.reading-edit label {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: var(--color-navy);
+
+  font-size: 1rem;
+
+  font-weight: 700;
+}
+
+.reading-edit select,
+.reading-edit input[type="date"] {
+  width: 100%;
+
+  max-width: 320px;
+
+  padding: 12px;
+
+  margin-bottom: 18px;
+
+  border: none;
+
+  border-radius: 10px;
+
+  background: #f8f6f2;
+
+  font-family: inherit;
+
+  font-size: 1rem;
+}
+
+.reading-edit button {
+  background: var(--color-navy);
+
+  color: white;
+
+  border: none;
+
+  border-radius: 10px;
+
+  padding: 14px 24px;
+
+  font-size: 1rem;
+
+  font-family: inherit;
+}
+
+.reading-edit button:hover {
+  opacity: 0.9;
+}
+
+.reading-edit-message {
+  color: #2e7d32;
+
+  font-weight: 600;
+}
