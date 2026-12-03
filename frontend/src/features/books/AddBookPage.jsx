@@ -7,6 +7,8 @@ function AddBookPage() {
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [publicationYear, setPublicationYear] = useState("");
+  const [language, setLanguage] = useState("");
+  const [genre, setGenre] = useState("");
   const [isbn, setIsbn] = useState("");
   const [coverImage, setCoverImage] = useState("");
   const [message, setMessage] = useState("");
@@ -23,9 +25,9 @@ function AddBookPage() {
       const result = await bookService.createBook({
         title,
         author,
-        publication_year: publicationYear
-          ? Number(publicationYear)
-          : null,
+        publication_year: publicationYear ? Number(publicationYear) : null,
+        language,
+        genre,
         isbn,
         cover_image: coverImage,
       });
@@ -35,6 +37,8 @@ function AddBookPage() {
       setTitle("");
       setAuthor("");
       setPublicationYear("");
+      setLanguage("");
+      setGenre("");
       setIsbn("");
       setCoverImage("");
     } catch (error) {
@@ -67,6 +71,14 @@ function AddBookPage() {
               onChange={(e) => setAuthor(e.target.value)}
             />
 
+            <label>Kieli</label>
+
+            <input
+              type="text"
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+            />
+
             <label>Julkaisuvuosi</label>
 
             <input
@@ -83,6 +95,14 @@ function AddBookPage() {
               type="text"
               value={isbn}
               onChange={(e) => setIsbn(e.target.value)}
+            />
+
+            <label>Genre</label>
+
+            <input
+              type="text"
+              value={genre}
+              onChange={(e) => setGenre(e.target.value)}
             />
 
             <label>Kansikuvan URL</label>
@@ -112,11 +132,7 @@ function AddBookPage() {
             <button type="submit">LISÄÄ KIRJA</button>
           </form>
 
-          {message && (
-            <p className="add-book-message">
-              {message}
-            </p>
-          )}
+          {message && <p className="add-book-message">{message}</p>}
         </div>
       </div>
     </MainLayout>

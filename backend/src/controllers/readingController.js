@@ -198,7 +198,14 @@ const getReadingStatusByBookId = async (req, res) => {
 
     const result = await pool.query(
       `
-          SELECT *
+          SELECT
+            *,
+            CASE
+              WHEN start_date IS NOT NULL
+              AND end_date IS NOT NULL
+              THEN end_date - start_date
+              ELSE NULL
+            END AS reading_days
           FROM reading_status
           WHERE
             user_id = $1

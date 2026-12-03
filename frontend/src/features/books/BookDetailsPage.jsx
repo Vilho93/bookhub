@@ -19,31 +19,26 @@ function BookDetailsPage() {
   // Tallennetaan kirjan arvostelut
   const [reviews, setReviews] = useState([]);
   // Lasketaan tähtiarvioiden keskiarvo
-const averageRating =
-  reviews.length > 0
-    ? (
-        reviews.reduce(
-          (sum, review) => sum + review.rating,
-          0
-        ) / reviews.length
-      ).toFixed(1)
-    : null;
-    // Pyöristetään keskiarvo lähimpään kokonaislukuun
-const roundedRating = averageRating
-  ? Math.round(averageRating)
-  : 0;
+  const averageRating =
+    reviews.length > 0
+      ? (
+          reviews.reduce((sum, review) => sum + review.rating, 0) /
+          reviews.length
+        ).toFixed(1)
+      : null;
+  // Pyöristetään keskiarvo lähimpään kokonaislukuun
+  const roundedRating = averageRating ? Math.round(averageRating) : 0;
 
-// Luodaan tähtijono
-const stars =
-  "★".repeat(roundedRating) +
-  "☆".repeat(5 - roundedRating);
+  // Luodaan tähtijono
+  const stars = "★".repeat(roundedRating) + "☆".repeat(5 - roundedRating);
 
   const [status, setStatus] = useState("want_to_read");
-
 
   const [startDate, setStartDate] = useState("");
 
   const [endDate, setEndDate] = useState("");
+
+  const [readingDays, setReadingDays] = useState(null);
 
   const [saveMessage, setSaveMessage] = useState("");
 
@@ -102,13 +97,11 @@ const stars =
         setBook(data);
 
         // Haetaan kirjan arvostelut
-        const reviewData =
-        await reviewService.getReviewsByBook(id);
+        const reviewData = await reviewService.getReviewsByBook(id);
 
         console.log("Arvostelut:", reviewData);
 
         setReviews(reviewData);
-        
       } catch (err) {
         setError(err.message);
       } finally {
@@ -136,6 +129,8 @@ const stars =
           setStartDate(data.start_date ? data.start_date.slice(0, 10) : "");
 
           setEndDate(data.end_date ? data.end_date.slice(0, 10) : "");
+
+          setReadingDays(data.reading_days);
         }
       } catch (error) {
         console.error(error);
@@ -187,6 +182,10 @@ const stars =
             {book.publication_year && (
               <p>Julkaisuvuosi: {book.publication_year}</p>
             )}
+
+            {book.language && <p>Kieli: {book.language}</p>}
+
+            {book.genre && <p>Genre: {book.genre}</p>}
 
             {book.isbn && <p>ISBN: {book.isbn}</p>}
 
@@ -242,6 +241,11 @@ const stars =
                             {endDate
                               ? new Date(endDate).toLocaleDateString("fi-FI")
                               : "-"}
+                          </p>
+
+                          <p>
+                            <strong>Lukuaika:</strong> {readingDays ?? "-"}{" "}
+                            päivää
                           </p>
                         </div>
 
@@ -318,18 +322,17 @@ const stars =
               <p>{stars}</p>
               {averageRating ? (
                 <>
-                <p>Keskiarvo: {averageRating} / 5</p>
-                <p>Arvosteluja yhteensä: {reviews.length}</p>
-              </>
+                  <p>Keskiarvo: {averageRating} / 5</p>
+                  <p>Arvosteluja yhteensä: {reviews.length}</p>
+                </>
               ) : (
-              <p>Ei vielä arvioita.</p>
+                <p>Ei vielä arvioita.</p>
               )}
-              
             </section>
 
-          <section className="book-details-box">
-            <ReviewForm bookId={book.id} />
-          </section>
+            <section className="book-details-box">
+              <ReviewForm bookId={book.id} />
+            </section>
 
             <section className="book-details-box">
               <h2>Viimeisimmät arvostelut</h2>

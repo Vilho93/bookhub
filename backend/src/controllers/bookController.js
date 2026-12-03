@@ -10,6 +10,8 @@ const createBook = async (req, res) => {
             isbn,
             description,
             publication_year,
+            language,
+            genre,
             cover_image,
             open_library_id
         } = req.body;
@@ -44,11 +46,13 @@ const createBook = async (req, res) => {
                 isbn,
                 description,
                 publication_year,
+                language,
+                genre,
                 cover_image,
                 open_library_id,
                 created_by
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
             RETURNING *`,
             [
                 title,
@@ -56,6 +60,8 @@ const createBook = async (req, res) => {
                 isbn || null,
                 description || null,
                 publication_year ?? null,
+                language || null,
+                genre || null,
                 cover_image || null,
                 open_library_id || null,
                 req.user.id // Käyttäjän ID, joka lisäsi kirjan
@@ -87,6 +93,8 @@ const updateBook = async (req, res) => {
             isbn,
             description,
             publication_year,
+            language,
+            genre,
             cover_image,
             open_library_id
         } = req.body;
@@ -121,9 +129,11 @@ if (
                 isbn = $3,
                 description = $4,
                 publication_year = $5,
-                cover_image = $6,
-                open_library_id = $7
-             WHERE id = $8
+                language = $6,
+                genre = $7,
+                cover_image = $8,
+                open_library_id = $9
+             WHERE id = $10
              RETURNING *`,
             [
                 title,
@@ -131,6 +141,8 @@ if (
                 isbn || null,
                 description || null,
                 publication_year ?? null,
+                language || null,
+                genre || null,
                 cover_image || null,
                 open_library_id || null,
                 id
@@ -205,7 +217,7 @@ const getBooks = async (req, res) => {
     try {
         // Haetaan uusimmat kirjat ensin
         const result = await pool.query(
-            `SELECT id, title, author, publication_year, isbn, cover_image, created_at
+            `SELECT id, title, author, publication_year, language, genre, isbn, cover_image, created_at
              FROM books
              ORDER BY created_at DESC`
         );
@@ -227,7 +239,7 @@ const getBookById = async (req, res) => {
         const { id } = req.params; // id tulee osoitteesta, esim. /api/books/695002dc-...
 
         const result = await pool.query(
-            `SELECT id, title, author, publication_year, isbn, description, cover_image, created_at
+            `SELECT id, title, author, publication_year, language, genre, isbn, description, cover_image, created_at
              FROM books
              WHERE id = $1`,
             [id]
