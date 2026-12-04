@@ -18,6 +18,8 @@ CREATE TABLE books (
     isbn VARCHAR(20),
     description TEXT,
     publication_year INTEGER,
+    language VARCHAR(100),
+    genre VARCHAR(100),
     cover_image TEXT,
     open_library_id VARCHAR(100) UNIQUE,
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
@@ -45,11 +47,31 @@ CREATE TABLE comments (
 
 CREATE TABLE reading_status (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    book_id UUID NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+
+    user_id UUID NOT NULL
+        REFERENCES users(id)
+        ON DELETE CASCADE,
+
+    book_id UUID NOT NULL
+        REFERENCES books(id)
+        ON DELETE CASCADE,
+
     status VARCHAR(30) NOT NULL
-        CHECK (status IN ('want_to_read', 'reading', 'finished')),
+        CHECK (
+            status IN (
+                'want_to_read',
+                'reading',
+                'finished',
+                'abandoned'
+            )
+        ),
+
+    start_date DATE,
+
+    end_date DATE,
+
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
     UNIQUE (user_id, book_id)
 );
 
