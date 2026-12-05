@@ -141,7 +141,9 @@ const getReadingStatuses = async (req, res) => {
           END AS reading_days,
 
           b.title,
-          b.author
+          b.author,
+          b.genre,
+          b.language
         FROM reading_status rs
         JOIN books b
           ON rs.book_id = b.id

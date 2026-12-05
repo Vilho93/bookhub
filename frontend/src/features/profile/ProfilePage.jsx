@@ -26,6 +26,7 @@ function ProfilePage() {
     const [readBookCount, setReadBookCount] = useState(null); //PR-02
       const [averageRating, setAverageRating] = useState(null); // PR-03
           const [averageReadingDays, setAverageReadingDays] = useState(null); // PR-08
+            const [readGenres, setReadGenres] = useState(null); // PR-04
 
 
   // Haetaan kirjautunut käyttäjä localStoragesta kun sivu avataan
@@ -77,6 +78,20 @@ readingStatusService
       );
       setAverageReadingDays(Math.round(totalDays / booksWithDays.length));
     }
+    
+    // PR-04: luettujen kirjojen genrejakauma esim. "Fantasia (2), Romaani (1)"
+    const genreCounts = {};
+    finishedBooks.forEach((book) => {
+      if (book.genre) {
+        genreCounts[book.genre] = (genreCounts[book.genre] || 0) + 1;
+      }
+    });
+    const genreText = Object.entries(genreCounts)
+      .map(([genre, count]) => `${genre} (${count})`)
+      .join(", ");
+    setReadGenres(genreText || null);
+
+
   })
   .catch(() => setReadBookCount(null));
   }, [navigate]);
@@ -85,6 +100,7 @@ readingStatusService
 const statValues = {
   "Luettujen kirjojen määrä": readBookCount, //luettujen kirjojen määrä
   "Keskimääräinen tähtiarvio": averageRating ? `${averageRating} / 5` : null, // PR-03
+    "Luetut genret": readGenres, // PR-04
   "Arvostelujen määrä": reviewCount,
   "Keskimääräinen lukuaika": averageReadingDays !== null ? `${averageReadingDays} päivää` : null, // PR-08
 };
