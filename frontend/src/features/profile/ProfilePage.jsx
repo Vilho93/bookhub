@@ -25,6 +25,7 @@ function ProfilePage() {
     const [reviewCount, setReviewCount] = useState(null); // PR-06
     const [readBookCount, setReadBookCount] = useState(null); //PR-02
       const [averageRating, setAverageRating] = useState(null); // PR-03
+          const [averageReadingDays, setAverageReadingDays] = useState(null); // PR-08
 
 
   // Haetaan kirjautunut käyttäjä localStoragesta kun sivu avataan
@@ -63,6 +64,19 @@ readingStatusService
     );
 
     setReadBookCount(finishedBooks.length);
+    
+    // PR-08: luettujen kirjojen keskimääräinen lukuaika päivinä
+    const booksWithDays = finishedBooks.filter(
+      (book) => book.reading_days !== null
+    );
+
+    if (booksWithDays.length > 0) {
+      const totalDays = booksWithDays.reduce(
+        (sum, book) => sum + Number(book.reading_days),
+        0
+      );
+      setAverageReadingDays(Math.round(totalDays / booksWithDays.length));
+    }
   })
   .catch(() => setReadBookCount(null));
   }, [navigate]);
@@ -72,6 +86,7 @@ const statValues = {
   "Luettujen kirjojen määrä": readBookCount, //luettujen kirjojen määrä
   "Keskimääräinen tähtiarvio": averageRating ? `${averageRating} / 5` : null, // PR-03
   "Arvostelujen määrä": reviewCount,
+  "Keskimääräinen lukuaika": averageReadingDays !== null ? `${averageReadingDays} päivää` : null, // PR-08
 };
   // Ei näytetä mitään ennen kuin käyttäjä on haettu
   if (!user) {
