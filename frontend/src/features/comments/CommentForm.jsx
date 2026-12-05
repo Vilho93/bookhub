@@ -38,8 +38,9 @@ function CommentForm({ reviewId, onCommentAdded }) {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="comment-form" onSubmit={handleSubmit}>
       <textarea
+        className="comment-form-textarea"
         value={commentText}
         onChange={(e) =>
           setCommentText(e.target.value)
@@ -51,6 +52,7 @@ function CommentForm({ reviewId, onCommentAdded }) {
       <br />
 
       <button
+        className="primary-button"
         type="submit"
         disabled={loading}
       >
