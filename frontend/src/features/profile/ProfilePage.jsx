@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import MainLayout from "../../components/layout/MainLayout";
 import reviewService from "../../services/reviewService";
+import readingStatusService from "../../services/readingService"; // tuodaan luetut kirjat
 import "./ProfilePage.css";
 
 // Profiilin tilastot
@@ -22,6 +23,8 @@ function ProfilePage() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
     const [reviewCount, setReviewCount] = useState(null); // PR-06
+    const [readBookCount, setReadBookCount] = useState(null); //PR-02
+
 
   // Haetaan kirjautunut käyttäjä localStoragesta kun sivu avataan
   useEffect(() => {
@@ -42,12 +45,24 @@ function ProfilePage() {
       .getMyReviews()
       .then((reviews) => setReviewCount(reviews.length))
       .catch(() => setReviewCount(null));
+      // PR-02: haetaan luetut kirjat ja lasketaan niiden määrä
+readingStatusService
+  .getReadingStatuses()
+  .then((statuses) => {
+    const finishedBooks = statuses.filter(
+      (book) => book.status === "finished"
+    );
+
+    setReadBookCount(finishedBooks.length);
+  })
+  .catch(() => setReadBookCount(null));
   }, [navigate]);
 
     // Tilastojen arvot puuttuvat näytetään viivana
-  const statValues = {
-    "Arvostelujen määrä": reviewCount,
-  };
+const statValues = {
+  "Luettujen kirjojen määrä": readBookCount, //luettujen kirjojen määrä
+  "Arvostelujen määrä": reviewCount,
+};
   // Ei näytetä mitään ennen kuin käyttäjä on haettu
   if (!user) {
     return null;
