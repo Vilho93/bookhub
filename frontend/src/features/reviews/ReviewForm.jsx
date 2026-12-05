@@ -115,7 +115,7 @@ console.log(
       />
 
       <button
-        className="review-form-button"
+        className="primary-button"
         type="submit"
       >
         Lähetä arvostelu

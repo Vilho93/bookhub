@@ -8,6 +8,7 @@ import readingService from "../../services/readingService";
 import "./BookDetailsPage.css";
 import MainLayout from "../../components/layout/MainLayout";
 import ReviewForm from "../reviews/ReviewForm"; //arvostelulomakkeen tuonti
+import CommentSection from "../comments/CommentSection";
 
 function BookDetailsPage() {
   const { id } = useParams();
@@ -342,6 +343,7 @@ function BookDetailsPage() {
 
               {!showReviewForm && (
                 <button
+                  className="primary-button"
                   onClick={() => setShowReviewForm(true)}
                 >
                   Lisää arvostelu
@@ -353,7 +355,7 @@ function BookDetailsPage() {
                   <ReviewForm bookId={book.id} />
 
                   <button
-                   className="review-form-button review-form-cancel"
+                   className="primary-button review-form-cancel"
                    type="button"
                    onClick={() => setShowReviewForm(false)}
                   >
@@ -388,6 +390,10 @@ function BookDetailsPage() {
                        {new Date(review.created_at)
                          .toLocaleDateString("fi-FI")}
                      </small>
+
+                     <CommentSection
+                      reviewId={review.id}
+                     />
 
                      <hr />
                     </div>

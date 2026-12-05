@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import commentService from "../../services/commentService";
 import CommentCard from "./CommentCard";
 import CommentForm from "./CommentForm";
+import "./CommentSection.css";
 
 function CommentSection({ reviewId }) {
   const [comments, setComments] = useState([]);
