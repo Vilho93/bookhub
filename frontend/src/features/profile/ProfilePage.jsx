@@ -24,6 +24,7 @@ function ProfilePage() {
   const [user, setUser] = useState(null);
     const [reviewCount, setReviewCount] = useState(null); // PR-06
     const [readBookCount, setReadBookCount] = useState(null); //PR-02
+      const [averageRating, setAverageRating] = useState(null); // PR-03
 
 
   // Haetaan kirjautunut käyttäjä localStoragesta kun sivu avataan
@@ -43,7 +44,15 @@ function ProfilePage() {
     // PR-06: haetaan käyttäjän arvostelut ja lasketaan niiden määrä
     reviewService
       .getMyReviews()
-      .then((reviews) => setReviewCount(reviews.length))
+            .then((reviews) => {
+        setReviewCount(reviews.length);
+
+        // PR-03: tähtiarvioiden keskiarvo yhden desimaalin tarkkuudella
+        if (reviews.length > 0) {
+          const total = reviews.reduce((sum, review) => sum + review.rating, 0);
+          setAverageRating((total / reviews.length).toFixed(1));
+        }
+      })
       .catch(() => setReviewCount(null));
       // PR-02: haetaan luetut kirjat ja lasketaan niiden määrä
 readingStatusService
@@ -61,6 +70,7 @@ readingStatusService
     // Tilastojen arvot puuttuvat näytetään viivana
 const statValues = {
   "Luettujen kirjojen määrä": readBookCount, //luettujen kirjojen määrä
+  "Keskimääräinen tähtiarvio": averageRating ? `${averageRating} / 5` : null, // PR-03
   "Arvostelujen määrä": reviewCount,
 };
   // Ei näytetä mitään ennen kuin käyttäjä on haettu
