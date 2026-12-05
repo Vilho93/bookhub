@@ -242,3 +242,19 @@
 
   font-weight: 600;
 }
+
+.review-card {
+  margin-top: 16px;
+}
+
+.review-card p {
+  margin: 6px 0;
+}
+
+.review-card small {
+  color: #666;
+}
+
+.review-card hr {
+  margin-top: 12px;
+}

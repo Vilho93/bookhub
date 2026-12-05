@@ -18,6 +18,13 @@ function BookDetailsPage() {
 
   // Tallennetaan kirjan arvostelut
   const [reviews, setReviews] = useState([]);
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [showAllReviews, setShowAllReviews] = useState(false);
+
+  const displayedReviews = showAllReviews
+  ? reviews
+  : reviews.slice(0, 5);
+
   // Lasketaan tähtiarvioiden keskiarvo
   const averageRating =
     reviews.length > 0
@@ -331,12 +338,75 @@ function BookDetailsPage() {
             </section>
 
             <section className="book-details-box">
-              <ReviewForm bookId={book.id} />
+              <h2>Arvostele kirja</h2>
+
+              {!showReviewForm && (
+                <button
+                  onClick={() => setShowReviewForm(true)}
+                >
+                  Lisää arvostelu
+                </button>
+              )}
+
+              {showReviewForm && (
+                <>
+                  <ReviewForm bookId={book.id} />
+
+                  <button
+                   className="review-form-button review-form-cancel"
+                   type="button"
+                   onClick={() => setShowReviewForm(false)}
+                  >
+                   Peruuta
+                  </button>
+               </>
+              )}
             </section>
 
             <section className="book-details-box">
-              <h2>Viimeisimmät arvostelut</h2>
-              <p>Ei vielä arvosteluja.</p>
+              <h2>Arvostelut ({reviews.length})</h2>
+
+             {reviews.length === 0 ? (
+               <p>Ei vielä arvosteluja.</p>
+             ) : (
+                <>
+                 {displayedReviews.map((review) => (
+                   <div
+                     key={review.id}
+                     className="review-card"
+                    >
+                     <p>
+                       {"★".repeat(review.rating)}
+                       {"☆".repeat(5 - review.rating)}
+                      </p>
+
+                     {review.review_text && (
+                        <p>{review.review_text}</p>
+                      )}
+
+                     <small>
+                       {new Date(review.created_at)
+                         .toLocaleDateString("fi-FI")}
+                     </small>
+
+                     <hr />
+                    </div>
+                  ))}
+
+                  {reviews.length > 5 && (
+                   <button
+                      type="button"
+                      onClick={() =>
+                       setShowAllReviews(!showAllReviews)
+                      }
+                    >
+                     {showAllReviews
+                        ? "Näytä vähemmän"
+                       : "Näytä kaikki arvostelut"}
+                    </button>
+                  )}
+               </>
+              )}
             </section>
           </aside>
         </div>

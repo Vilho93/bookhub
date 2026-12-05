@@ -63,7 +63,10 @@ console.log(
 };
 
   return (
-    <form onSubmit={handleSubmit}>
+      <form
+        className="review-form"
+        onSubmit={handleSubmit}
+      >
       <h3>Lisää arvostelu</h3>
 
       {successMessage && (
@@ -83,9 +86,12 @@ console.log(
       </label>
 
       <select
+        className="review-form-select"
         id="rating"
         value={rating}
-        onChange={(event) => setRating(Number(event.target.value))}
+        onChange={(event) =>
+          setRating(Number(event.target.value))
+        }
       >
         <option value={1}>1</option>
         <option value={2}>2</option>
@@ -99,16 +105,22 @@ console.log(
       </label>
 
       <textarea
+        className="review-form-textarea"
         id="reviewText"
         value={reviewText}
-        onChange={(event) => setReviewText(event.target.value)}
+        onChange={(event) =>
+          setReviewText(event.target.value)
+        }
         rows={5}
       />
 
-      <button type="submit">
+      <button
+        className="review-form-button"
+        type="submit"
+      >
         Lähetä arvostelu
       </button>
-    </form>
+      </form>
   );
 }
 
