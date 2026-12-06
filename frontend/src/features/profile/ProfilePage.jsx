@@ -22,12 +22,12 @@ const STATS = [
 function ProfilePage() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
-    const [reviewCount, setReviewCount] = useState(null); // PR-06
-    const [readBookCount, setReadBookCount] = useState(null); //PR-02
-      const [averageRating, setAverageRating] = useState(null); // PR-03
-          const [averageReadingDays, setAverageReadingDays] = useState(null); // PR-08
-            const [readGenres, setReadGenres] = useState(null); // PR-04
-
+  const [reviewCount, setReviewCount] = useState(null); // PR-06
+  const [readBookCount, setReadBookCount] = useState(null); //PR-02
+  const [averageRating, setAverageRating] = useState(null); // PR-03
+  const [averageReadingDays, setAverageReadingDays] = useState(null); // PR-08
+  const [readGenres, setReadGenres] = useState(null); // PR-04
+  const [readLanguages, setReadLanguages] = useState(null); // PR-05
 
   // Haetaan kirjautunut käyttäjä localStoragesta kun sivu avataan
   useEffect(() => {
@@ -42,11 +42,11 @@ function ProfilePage() {
 
     // bookhubUser sisältää kirjautumisessa tallennetun käyttäjänimen
     setUser({ username: savedUser });
-    
+
     // PR-06: haetaan käyttäjän arvostelut ja lasketaan niiden määrä
     reviewService
       .getMyReviews()
-            .then((reviews) => {
+      .then((reviews) => {
         setReviewCount(reviews.length);
 
         // PR-03: tähtiarvioiden keskiarvo yhden desimaalin tarkkuudella
@@ -56,54 +56,70 @@ function ProfilePage() {
         }
       })
       .catch(() => setReviewCount(null));
-      // PR-02: haetaan luetut kirjat ja lasketaan niiden määrä
-readingStatusService
-  .getReadingStatuses()
-  .then((statuses) => {
-    const finishedBooks = statuses.filter(
-      (book) => book.status === "finished"
-    );
+    // PR-02: haetaan luetut kirjat ja lasketaan niiden määrä
+    readingStatusService
+      .getReadingStatuses()
+      .then((statuses) => {
+        const finishedBooks = statuses.filter(
+          (book) => book.status === "finished",
+        );
 
-    setReadBookCount(finishedBooks.length);
-    
-    // PR-08: luettujen kirjojen keskimääräinen lukuaika päivinä
-    const booksWithDays = finishedBooks.filter(
-      (book) => book.reading_days !== null
-    );
+        setReadBookCount(finishedBooks.length);
 
-    if (booksWithDays.length > 0) {
-      const totalDays = booksWithDays.reduce(
-        (sum, book) => sum + Number(book.reading_days),
-        0
-      );
-      setAverageReadingDays(Math.round(totalDays / booksWithDays.length));
-    }
-    
-    // PR-04: luettujen kirjojen genrejakauma esim. "Fantasia (2), Romaani (1)"
-    const genreCounts = {};
-    finishedBooks.forEach((book) => {
-      if (book.genre) {
-        genreCounts[book.genre] = (genreCounts[book.genre] || 0) + 1;
-      }
-    });
-    const genreText = Object.entries(genreCounts)
-      .map(([genre, count]) => `${genre} (${count})`)
-      .join(", ");
-    setReadGenres(genreText || null);
+        // PR-08: luettujen kirjojen keskimääräinen lukuaika päivinä
+        const booksWithDays = finishedBooks.filter(
+          (book) => book.reading_days !== null,
+        );
 
+        if (booksWithDays.length > 0) {
+          const totalDays = booksWithDays.reduce(
+            (sum, book) => sum + Number(book.reading_days),
+            0,
+          );
+          setAverageReadingDays(Math.round(totalDays / booksWithDays.length));
+        }
 
-  })
-  .catch(() => setReadBookCount(null));
+        // PR-04: luettujen kirjojen genrejakauma esim. "Fantasia (2), Romaani (1)"
+        const genreCounts = {};
+        finishedBooks.forEach((book) => {
+          if (book.genre) {
+            genreCounts[book.genre] = (genreCounts[book.genre] || 0) + 1;
+          }
+        });
+        const genreText = Object.entries(genreCounts)
+          .map(([genre, count]) => `${genre} (${count})`)
+          .join(", ");
+        setReadGenres(genreText || null);
+
+        // PR-05, luettujen kielien kielijakauma
+        const languageCounts = {};
+
+        finishedBooks.forEach((book) => {
+          if (book.language) {
+            languageCounts[book.language] =
+              (languageCounts[book.language] || 0) + 1;
+          }
+        });
+
+        const languageText = Object.entries(languageCounts)
+          .map(([language, count]) => `${language} (${count})`)
+          .join(", ");
+
+        setReadLanguages(languageText || null);
+      })
+      .catch(() => setReadBookCount(null));
   }, [navigate]);
 
-    // Tilastojen arvot puuttuvat näytetään viivana
-const statValues = {
-  "Luettujen kirjojen määrä": readBookCount, //luettujen kirjojen määrä
-  "Keskimääräinen tähtiarvio": averageRating ? `${averageRating} / 5` : null, // PR-03
+  // Tilastojen arvot puuttuvat näytetään viivana
+  const statValues = {
+    "Luettujen kirjojen määrä": readBookCount, //luettujen kirjojen määrä
+    "Keskimääräinen tähtiarvio": averageRating ? `${averageRating} / 5` : null, // PR-03
     "Luetut genret": readGenres, // PR-04
-  "Arvostelujen määrä": reviewCount,
-  "Keskimääräinen lukuaika": averageReadingDays !== null ? `${averageReadingDays} päivää` : null, // PR-08
-};
+    "Luetut kielet": readLanguages, // PR-05
+    "Arvostelujen määrä": reviewCount,
+    "Keskimääräinen lukuaika":
+      averageReadingDays !== null ? `${averageReadingDays} päivää` : null, // PR-08
+  };
   // Ei näytetä mitään ennen kuin käyttäjä on haettu
   if (!user) {
     return null;
@@ -112,7 +128,6 @@ const statValues = {
   return (
     <MainLayout>
       <div className="profile-page">
-
         {/* Käyttäjän tiedot */}
         <section className="profile-header">
           <h1>{user.username}</h1>
@@ -120,7 +135,6 @@ const statValues = {
         </section>
 
         <div className="profile-layout">
-
           {/* Vasen puoli: omat kirjat */}
           <section className="profile-box">
             <h2>Omat kirjat</h2>
@@ -139,7 +153,6 @@ const statValues = {
               ))}
             </ul>
           </section>
-
         </div>
       </div>
     </MainLayout>
