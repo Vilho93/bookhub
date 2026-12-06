@@ -60,6 +60,31 @@ const getCommentsByReview = async (req, res) => {
     });
   }
 };
+// PR-07: hakee kirjautuneen käyttäjän omat kommentit
+const getMyComments = async (req, res) => {
+  try {
+    const result = await pool.query(
+      `
+      SELECT *
+      FROM comments
+      WHERE user_id = $1
+      ORDER BY created_at DESC
+      `,
+      [req.user.id]
+    );
+
+    return res.status(200).json(result.rows);
+
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      error: "Kommenttien haku epäonnistui"
+    });
+  }
+};
+
+
 
 const updateComment = async (req, res) => {
   try {
@@ -170,6 +195,7 @@ const deleteComment = async (req, res) => {
 module.exports = {
   createComment,
   getCommentsByReview,
+  getMyComments,
   updateComment,
   deleteComment
 };

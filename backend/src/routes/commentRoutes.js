@@ -4,6 +4,7 @@ const router = express.Router();
 const {
   createComment,
   getCommentsByReview,
+  getMyComments,
   updateComment,
   deleteComment
 } = require("../controllers/commentController");
@@ -13,6 +14,9 @@ const authenticateToken = require(
 );
 
 router.post("/", authenticateToken, createComment);
+
+// PR-07: kirjautuneen käyttäjän omat kommentit
+router.get("/me", authenticateToken, getMyComments);
 
 router.get(
   "/review/:reviewId",
