@@ -40,7 +40,29 @@ const createComment = async (reviewId, commentText) => {
   return data;
 };
 
+// PR-07: hakee kirjautuneen käyttäjän omat kommentit
+const getMyComments = async () => {
+  const token = localStorage.getItem("bookhubToken");
+
+  const response = await fetch(`${API_URL}/me`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || "Kommenttien haku epäonnistui"
+    );
+  }
+
+  return data;
+};
+
 export default {
   getCommentsByReview,
   createComment,
+  getMyComments,
 };

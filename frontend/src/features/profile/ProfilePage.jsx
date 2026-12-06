@@ -1,11 +1,12 @@
 // Profiilisivu käyttäjän tiedot omat kirjat ja tilastot
-// Omat kirjat ja tilastojen arvot lisätään myöhemmin
+// Omat kirjat (PR-09) lisätään myöhemmin
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import MainLayout from "../../components/layout/MainLayout";
 import reviewService from "../../services/reviewService";
 import readingStatusService from "../../services/readingService"; // tuodaan luetut kirjat
+import commentService from "../../services/commentService";
 import "./ProfilePage.css";
 
 // Profiilin tilastot
@@ -28,6 +29,7 @@ function ProfilePage() {
   const [averageReadingDays, setAverageReadingDays] = useState(null); // PR-08
   const [readGenres, setReadGenres] = useState(null); // PR-04
   const [readLanguages, setReadLanguages] = useState(null); // PR-05
+  const [commentCount, setCommentCount] = useState(null); // PR-07
 
   // Haetaan kirjautunut käyttäjä localStoragesta kun sivu avataan
   useEffect(() => {
@@ -56,6 +58,13 @@ function ProfilePage() {
         }
       })
       .catch(() => setReviewCount(null));
+
+    // PR-07: haetaan käyttäjän omat kommentit ja lasketaan niiden määrä
+    commentService
+      .getMyComments()
+      .then((comments) => setCommentCount(comments.length))
+      .catch(() => setCommentCount(null));
+
     // PR-02: haetaan luetut kirjat ja lasketaan niiden määrä
     readingStatusService
       .getReadingStatuses()
@@ -117,6 +126,7 @@ function ProfilePage() {
     "Luetut genret": readGenres, // PR-04
     "Luetut kielet": readLanguages, // PR-05
     "Arvostelujen määrä": reviewCount,
+    "Kommenttien määrä": commentCount, // PR-07
     "Keskimääräinen lukuaika":
       averageReadingDays !== null ? `${averageReadingDays} päivää` : null, // PR-08
   };
