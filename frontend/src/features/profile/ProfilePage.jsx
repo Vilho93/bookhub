@@ -1,8 +1,8 @@
 // Profiilisivu käyttäjän tiedot omat kirjat ja tilastot
-// Omat kirjat (PR-09) lisätään myöhemmin
+
 
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import MainLayout from "../../components/layout/MainLayout";
 import reviewService from "../../services/reviewService";
 import readingStatusService from "../../services/readingService"; // tuodaan luetut kirjat
@@ -30,6 +30,14 @@ function ProfilePage() {
   const [readGenres, setReadGenres] = useState(null); // PR-04
   const [readLanguages, setReadLanguages] = useState(null); // PR-05
   const [commentCount, setCommentCount] = useState(null); // PR-07
+  const [myBooks, setMyBooks] = useState([]); // PR-09
+
+  const readingStatusLabels = {
+  want_to_read: "Haluan lukea",
+  reading: "Kesken",
+  finished: "Luettu",
+  abandoned: "Keskeytetty",
+};
 
   // Haetaan kirjautunut käyttäjä localStoragesta kun sivu avataan
   useEffect(() => {
@@ -69,6 +77,8 @@ function ProfilePage() {
     readingStatusService
       .getReadingStatuses()
       .then((statuses) => {
+        setMyBooks(statuses)
+
         const finishedBooks = statuses.filter(
           (book) => book.status === "finished",
         );
@@ -148,7 +158,29 @@ function ProfilePage() {
           {/* Vasen puoli: omat kirjat */}
           <section className="profile-box">
             <h2>Omat kirjat</h2>
-            <p>Ei vielä luettuja kirjoja.</p>
+            {myBooks.length === 0 ? (
+              <p>Ei vielä kirjoja.</p>
+            ) : (
+              myBooks.map((book) => (
+                <Link
+                  key={book.book_id}
+                  to={`/books/${book.book_id}`}
+                  className="profile-book-link"
+                >
+                  <strong>{book.title}</strong>
+
+                  <br />
+
+                  {book.author}
+
+                  <br />
+
+                  <span className="profile-book-status">
+  {readingStatusLabels[book.status]}
+</span>
+                </Link>
+              ))
+            )}
           </section>
 
           {/* Oikea puoli: tilastot*/}
