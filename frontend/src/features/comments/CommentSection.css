@@ -1,0 +1,37 @@
+.comment-section {
+  margin-top: 1rem;
+}
+
+.comment-card {
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.comment-card p {
+  margin: 0;
+}
+.comment-form {
+  margin-top: 12px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.comment-form-textarea {
+  width: 100%;
+
+  padding: 12px;
+
+  border: none;
+  border-radius: 12px;
+
+  background: #f8f6f2;
+
+  font-size: 1rem;
+  font-family: inherit;
+
+  resize: vertical;
+}

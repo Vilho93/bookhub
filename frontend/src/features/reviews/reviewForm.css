@@ -1,0 +1,63 @@
+.review-success {
+  color: green;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.review-error {
+  color: red;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.review-form label {
+  color: var(--color-navy);
+  font-weight: 700;
+}
+
+.review-form-select,
+.review-form-textarea {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #f8f6f2;
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+.review-form-textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.review-form-button {
+  width: fit-content;
+
+  background: var(--color-navy);
+  color: white;
+
+  border: none;
+  border-radius: 10px;
+
+  padding: 14px 24px;
+
+  font-size: 1rem;
+  font-family: inherit;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.review-form-button:hover {
+  opacity: 0.9;
+}
+.review-form-cancel {
+  margin-top: 10px;
+}

@@ -1,0 +1,28 @@
+/*koko sovelluksen yhteiset tyylit */
+
+/* Värit käyttöliittymäluonnoksesta (luonnos). Käytä näitä muuttujia kaikkialla. */
+:root {
+  --color-navy: #1E345F;   /* tausta, painikkeet */
+  --color-tan: #D4A373;    /* korostus, lomakelaatikot */
+  --color-light: #F8F6F2;  /* teksti, syöttökentät */
+
+  /* Fontit: väliaikaiset, vaihdetaan kun  luonnoksen fontit on varmistettu */
+  --font-heading: Georgia, "Times New Roman", serif;
+  --font-body: Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background-color: var(--color-navy);
+  color: var(--color-light);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+}

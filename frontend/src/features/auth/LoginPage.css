@@ -1,0 +1,66 @@
+/*kirjautumissivun tyylit*/
+
+/* Koko sivu: laatikko keskelle */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+/* Vaaleanruskea laatikko */
+.login-box {
+  background-color: var(--color-tan);
+  color: #000;
+  width: 100%;
+  max-width: 480px;
+  padding: 32px 48px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.login-title {
+  color: var(--color-navy);
+  text-align: center;
+  font-size: 48px;
+  margin: 0 0 16px;
+}
+
+/* Pyöristetyt syöttökentät */
+.login-box input {
+  background-color: var(--color-light);
+  border: none;
+  border-radius: 999px;
+  padding: 12px 16px;
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+/* Tummansininen KIRJAUDU-painike */
+.login-box button {
+  align-self: center;
+  background-color: var(--color-navy);
+  color: var(--color-light);
+  border: none;
+  border-radius: 24px;
+  padding: 16px 40px;
+  font-size: 18px;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.login-link {
+  align-self: center;
+  color: var(--color-navy);
+  margin-top: 16px;
+}
+
+.login-message {
+  color: var(--color-navy);
+  font-weight: bold;
+  text-align: center;
+}
