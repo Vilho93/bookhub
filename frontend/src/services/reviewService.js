@@ -1,5 +1,5 @@
 // Arvosteluihin liittyvät API-kutsut
-const API_URL = "http://localhost:3000/api/reviews";
+const API_URL = `${import.meta.env.VITE_API_URL}/reviews`;
 
 // Luo uuden arvostelun (AR-06)
 const createReview = async (reviewData) => {

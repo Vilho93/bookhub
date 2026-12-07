@@ -1,5 +1,4 @@
-const API_URL =
-  "http://localhost:3000/api/books";
+const API_URL = `${import.meta.env.VITE_API_URL}/books`;
 
 const createBook = async (bookData) => {
 
