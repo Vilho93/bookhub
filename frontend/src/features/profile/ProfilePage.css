@@ -58,3 +58,26 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+.profile-book-link {
+  display: block;
+
+  padding: 10px 0;
+
+  text-decoration: none;
+
+  color: var(--color-navy);
+
+  border-bottom: 1px solid var(--color-tan);
+}
+
+.profile-book-link:hover {
+  color: var(--color-tan);
+}
+
+.profile-book-link strong {
+  display: block;
+
+  margin-bottom: 4px;
+}
