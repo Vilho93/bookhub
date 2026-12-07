@@ -196,9 +196,12 @@ const deleteReview = async (req, res) => {
       });
     }
 
-    if (reviewResult.rows[0].user_id !== userId) {
+    if (
+      reviewResult.rows[0].user_id !== userId &&
+      req.user.role !== "admin"
+    ) {
       return res.status(403).json({
-        error: "Et voi poistaa toisen käyttäjän arvostelua"
+        error: "Sinulla ei ole oikeutta poistaa tätä arvostelua"
       });
     }
 
