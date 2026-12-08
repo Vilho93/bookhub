@@ -9,7 +9,7 @@ const commentRoutes = require("./routes/commentRoutes");
 const readingRoutes = require("./routes/readingRoutes");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Middleware
 app.use(cors());

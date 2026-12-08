@@ -46,4 +46,19 @@
   }
 
 }
+.privacy-link {
+  position: fixed;
+  left: 2rem;
+  bottom: 1rem;
+  z-index: 10;
+}
 
+.privacy-link a {
+  color: var(--color-tan);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.privacy-link a:hover {
+  text-decoration: underline;
+}

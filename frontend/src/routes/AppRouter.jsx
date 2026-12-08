@@ -11,6 +11,7 @@ import BookDetailsPage from "../features/books/BookDetailsPage";
 import AddBookPage from "../features/books/AddBookPage";
 import ProfilePage from "../features/profile/ProfilePage";
 import SettingsPage from "../features/settings/SettingsPage";
+import PrivacyPolicy from "./PrivacyPolicy";
 
 function AppRouter() {
   return (
@@ -33,6 +34,8 @@ function AppRouter() {
         {/* Käyttäjän profiili ja asetukset */}
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        {/* Tietosuojaseloste */}
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
     </Routes>
     </BrowserRouter>
       );
